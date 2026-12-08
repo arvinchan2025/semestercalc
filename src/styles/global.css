@@ -1227,4 +1227,16 @@ input::placeholder {
   .page-header h1 {
     font-size: 1.6rem;
   }
+
+  .hero {
+    padding-block: 12px 16px;
+  }
+
+  section#tools {
+    padding-top: 16px;
+  }
+
+  .section-heading {
+    margin-bottom: 16px;
+  }
 }
