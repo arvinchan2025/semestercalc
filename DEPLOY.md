@@ -205,7 +205,7 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 
 ### 10.1 Privacy sentence — commit `468ad25`
 
-- Deployed **2026-12-08T20:47:02+08:00**, Worker version `7d1451de-72fc-4518-895e-744cdc028ae3`.
+- Cloudflare deployment created **2026-12-08T20:47:17+08:00** (`2026-12-08T12:47:17.338Z`), Worker version `7d1451de-72fc-4518-895e-744cdc028ae3`.
 - Live `/privacy/`: `such as an analytics service` is absent; the replacement sentence is present; all seven H2 headings remain in the same order. The commit diff only removes those five words.
 - [ ] **[人工]** Within 24 hours: open the home page and `/easy-grader/` on a real 390px phone; confirm no horizontal scroll and that the calculators are tappable.
 - [ ] **[人工]** Within 24 hours: in Google Search Console, confirm no new coverage errors and that the 9 URL states are unchanged.
@@ -213,7 +213,7 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 
 ### 10.2 Mobile CSS — commit `85361eb`
 
-- Deployed **2026-12-08T20:47:45+08:00**, Worker version `b337928c-1c50-4065-a1b5-aaa872be6cd1`.
+- Cloudflare deployment created **2026-12-08T20:47:56+08:00** (`2026-12-08T12:47:56.568Z`), Worker version `b337928c-1c50-4065-a1b5-aaa872be6cd1`.
 - Live CSS changed from `/_astro/BaseLayout.C-0p6uox.css` to `/_astro/BaseLayout.BeKvVOqL.css`; the live file contained `@media (width<600px)` with the three approved declarations. The two `min-height` declarations were superseded by 10.5.
 - Live 390: client/scroll width 390; homepage H1 2 lines; first card top 818.4px; `/easy-grader/` H1 3 lines at 25.6px. Live privacy sentence remains correct.
 - Screenshots: `C:\Users\arvinchan\AppData\Local\semestercalc-toolchain\screenshots\after-fixes-1440.png`, `after-fixes-390.png`, `after-fixes-easy-grader-390.png`. The pre-redesign pair is not stored in this repo; place it alongside these files for comparison.
