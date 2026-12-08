@@ -1,6 +1,6 @@
 # SemesterCalc deployment — Cloudflare Workers static assets
 
-**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `31556373-c344-4962-a0dc-1209822825b0`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. The paper-gradebook redesign and self-hosted fonts were pushed through `main` at `b887d23` and deployed in this version. Git-integrated Workers Builds is not connected, so this was a CLI deployment on local Node 26.14.0 and the first Cloudflare build-log Node line is still pending. The pvuv dashboard checks, zone-level settings, GSC/Bing, section 9.4 manual checks, and the real-device check remain manual.
+**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (final version `b337928c-1c50-4065-a1b5-aaa872be6cd1`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. The paper-gradebook redesign was deployed at `31556373`; the privacy sentence (`468ad25`) and mobile CSS (`85361eb`) were then deployed in order, reaching the final version. Git-integrated Workers Builds is not connected, so these were CLI deployments on local Node 26.14.0 and the first Cloudflare build-log Node line is still pending. The pvuv dashboard checks, zone-level settings, GSC/Bing, section 9.4/10 manual checks, and the real-device check remain manual.
 
 All items marked **[人工]** must be completed in the Cloudflare dashboard or another external console.
 
@@ -200,3 +200,31 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 - [ ] **[人工]** Open the home page and `/easy-grader/` on a real 390px phone; confirm no horizontal scroll and that the calculators are tappable.
 - [ ] **[人工]** In Google Search Console, confirm no new coverage errors and that the six indexed URL states are unchanged.
 - [ ] **[人工]** Three days after launch, review pvuv error rate and bounce rate against the previous week; record only, do not change code.
+
+## 10. Observation-period micro-fixes (2026-12-08)
+
+### 10.1 Privacy sentence — commit `468ad25`
+
+- Deployed **2026-12-08T20:47:02+08:00**, Worker version `7d1451de-72fc-4518-895e-744cdc028ae3`.
+- Live `/privacy/`: `such as an analytics service` is absent; the replacement sentence is present; all seven H2 headings remain in the same order. The commit diff only removes those five words.
+- [ ] **[人工]** Within 24 hours: open the home page and `/easy-grader/` on a real 390px phone; confirm no horizontal scroll and that the calculators are tappable.
+- [ ] **[人工]** Within 24 hours: in Google Search Console, confirm no new coverage errors and that the 9 URL states are unchanged.
+- [ ] **[人工]** Three days after launch: review pvuv error rate and bounce rate against the previous week; record only, do not change code.
+
+### 10.2 Mobile CSS — commit `85361eb`
+
+- Deployed **2026-12-08T20:47:45+08:00**, Worker version `b337928c-1c50-4065-a1b5-aaa872be6cd1`.
+- Live CSS changed from `/_astro/BaseLayout.C-0p6uox.css` to `/_astro/BaseLayout.BeKvVOqL.css`; the live file contains `@media (width<600px)` with the three approved declarations.
+- Live 390: client/scroll width 390; homepage H1 2 lines; first card top 818.4px; `/easy-grader/` H1 3 lines at 25.6px. Live privacy sentence remains correct.
+- Screenshots: `C:\Users\arvinchan\AppData\Local\semestercalc-toolchain\screenshots\after-fixes-1440.png`, `after-fixes-390.png`, `after-fixes-easy-grader-390.png`. The pre-redesign pair is not stored in this repo; place it alongside these files for comparison.
+- [ ] **[人工]** Within 24 hours: open the home page and `/easy-grader/` on a real 390px phone; confirm no horizontal scroll and that the calculators are tappable.
+- [ ] **[人工]** Within 24 hours: in Google Search Console, confirm no new coverage errors and that the 9 URL states are unchanged.
+- [ ] **[人工]** Three days after launch: review pvuv error rate and bounce rate against the previous week; record only, do not change code.
+
+### 10.3 [人工] Design review after the CSS deployment
+
+- [ ] **[人工]** Review the homepage and one inner page after deployment. Target score at least 8/10. If below 8, adjust only within the three declarations in 2.1; do not change the type scale, spacing tokens, fonts, or any other layout.
+
+### 10.4 Freeze
+
+The observation-period work is complete. Freeze through **2026-12-22**: no further Title, H1, URL, or page changes.
