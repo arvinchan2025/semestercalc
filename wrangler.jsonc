@@ -2,6 +2,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "semestercalc",
   "compatibility_date": "2026-12-08",
+  // Keep versioned preview URLs available for the Git-integrated preview
+  // deployment check. The custom domain remains the canonical public URL.
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     // html_handling has three official values: auto-trailing-slash (the default),
@@ -12,5 +15,14 @@
     // not_found_handling serves the nearest 404.html with a 404 status when a
     // request does not match an asset. Without it, dist/404.html is not used.
     "not_found_handling": "404-page"
-  }
+  },
+  // Attach the apex custom domain to this Worker. www is intentionally not
+  // attached here; it needs a proxied CNAME plus a zone Redirect Rule so that
+  // www returns a single 301 and never runs a Worker.
+  "routes": [
+    {
+      "pattern": "semestercalc.com",
+      "custom_domain": true
+    }
+  ]
 }

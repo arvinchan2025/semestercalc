@@ -1,6 +1,6 @@
 # SemesterCalc deployment — Cloudflare Workers static assets
 
-**Status:** repository initialized and pushed to GitHub. No Cloudflare deployment, domain, DNS, analytics, or search-console action has been performed by the agent. The first Workers Build has not run, so the actual build-log Node version is still pending.
+**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `758d5417-9813-46db-8665-4909ac5f61c6`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Git-integrated Workers Builds is not connected yet, so the first Cloudflare build log Node line is still pending. The www redirect, Always Use HTTPS, zone-level settings, analytics, and GSC/Bing remain manual.
 
 All items marked **[人工]** must be completed in the Cloudflare dashboard or another external console.
 
@@ -17,11 +17,13 @@ All items marked **[人工]** must be completed in the Cloudflare dashboard or a
 
 - `name`: `semestercalc`
 - `compatibility_date`: `2026-12-08`
+- `preview_urls`: `true` (keeps version preview URLs available for the Git preview flow)
 - `assets.directory`: `./dist`
 - `assets.html_handling`: `force-trailing-slash`
 - `assets.not_found_handling`: `404-page`
+- `routes`: `semestercalc.com` as a Workers custom domain
 
-There is no `main`, `assets.binding`, `run_worker_first`, `vars`, or D1/KV/R2 binding.
+`workers_dev` is not set. With a custom domain route present, Wrangler disables the workers.dev route; the public canonical host is `semestercalc.com`. There is no `main`, `assets.binding`, `run_worker_first`, `vars`, or D1/KV/R2 binding.
 
 `public/_redirects` supplies deterministic 301s for the eight non-slash public paths. Local Wrangler testing confirmed:
 
@@ -46,9 +48,11 @@ Per the task specification, the Workers Builds image defaults to Node 24.22.1 an
 （待首次 Cloudflare Workers Build 后粘贴日志原文）
 ```
 
-Local note: the build and stage 2 checks were last re-run locally on Node 26.14.0. This is not a Cloudflare build log and does not replace the line above. Cloudflare remains pinned to `.nvmrc` = 22.
+Local note: the build, stage 2 checks, and the CLI production deployment were last run locally on Node 26.14.0. `wrangler deploy` uses the local Node, not the Workers Builds image, so this is not a Cloudflare build log and does not replace the line above. Cloudflare remains pinned to `.nvmrc` = 22.
 
 ## 3.3 Cloudflare console setup
+
+Production was deployed from the local branch with `npx wrangler deploy` after the stage 2 checks passed. This created the Worker and attached the apex custom domain, but it is **not** the Git-integrated Workers Builds flow. The console connection below is still required for future automatic builds, preview deployments, and the Node build log.
 
 - [ ] **[人工]** Workers & Pages → Create → **Workers** → Connect to Git.
 - [ ] **[人工]** Git repository: the SemesterCalc repository.
@@ -73,14 +77,15 @@ The script checks the eight stage 2 items, the three final-exam branches, all fi
 
 All three items are required.
 
-1. [ ] **[人工]** Worker → Settings → Domains & Routes → Add → Custom domain: `semestercalc.com`.
-2. [ ] **[人工]** Do not attach `www` to a Worker. Instead:
-   - Add a proxied DNS record: `CNAME www → semestercalc.com` (orange cloud on). Without a proxied record, the redirect rule receives no traffic.
+1. [x] Apex custom domain `semestercalc.com` is attached to the Worker through `wrangler.jsonc` (`routes` with `custom_domain: true`) and returns HTTPS 200.
+2. [ ] **[人工]** www is not configured yet. Do not attach `www` to a Worker. Instead:
+   - Add a proxied DNS record: `CNAME www → semestercalc.com` (orange cloud on). Without a proxied record, the redirect rule receives no traffic. Current state: no www A/CNAME, so HTTPS fails.
    - Domain → Rules → Redirect Rules → Create rule.
    - Match: `http.host eq "www.semestercalc.com"`.
    - Destination: `concat("https://semestercalc.com", http.request.uri.path)`.
    - Type: Static, status **301**, preserve the query string.
-3. [ ] **[人工]** SSL/TLS → Edge Certificates → enable **Always Use HTTPS**. Do not enable HSTS.
+   - The current Wrangler OAuth token has zone read but no DNS/rules write permission, so this must be done in the dashboard.
+3. [ ] **[人工]** SSL/TLS → Edge Certificates → enable **Always Use HTTPS**. Do not enable HSTS. Current state: `http://semestercalc.com/` returns 200, so the redirect is not enabled.
 
 ## 3.5 Zone settings that affect functionality
 
@@ -91,8 +96,8 @@ All three items are required.
 
 ## 3.6 Within one hour after launch
 
-1. [ ] **[人工]** Open the home page and `/easy-grader/` in a private window and on a phone; run one calculation on each.
-2. [ ] **[人工]** Confirm the three redirects, each in one hop:
+1. [ ] **[人工]** Open the home page and `/easy-grader/` in a private window and on a phone; run one calculation on each. Automated headless checks already pass at 390px, but the real private-window and phone pass is still pending.
+2. [ ] **[人工]** Confirm the three redirects, each in one hop. Current state: `/easy-grader` → 301 passes; www has no DNS; `http://semestercalc.com/` returns 200 because Always Use HTTPS is off. Complete this after 3.4.
 
    ```bash
    curl -I https://www.semestercalc.com/easy-grader/
@@ -108,7 +113,7 @@ All three items are required.
 3. [ ] **[人工]** Add `semestercalc.com` to the analytics backend, confirm data is received, then put the provider ID into the single `ANALYTICS_ID` constant in `src/config/site.ts` and redeploy. Update `/privacy/` before enabling the analytics script; the current policy states that no analytics service is loaded.
 4. [ ] **[人工]** Google Search Console: add the Domain property `sc-domain:semestercalc.com`, submit `https://semestercalc.com/sitemap.xml`, and request indexing for `/` and `/easy-grader/`.
 5. [ ] **[人工]** Bing Webmaster Tools: import from Google Search Console, then submit the same sitemap.
-6. [ ] **[人工]** IndexNow: the key file is `public/6882f00e35c985d2bb9c32a2a1562642.txt`. It is copied into `dist/` by the build and must be live before submitting. After all nine URLs return 200, run:
+6. [x] IndexNow submitted on 2026-12-08T13:26:20+08:00. `api.indexnow.org` returned **202**; the script verified the key and all 9 live URLs before posting. The key file is `public/6882f00e35c985d2bb9c32a2a1562642.txt`. For future resubmissions, run:
 
    ```bash
    node scripts/indexnow.mjs --dry-run   # print the exact payload
@@ -116,12 +121,15 @@ All three items are required.
    ```
 
    The script refuses to submit if the key file or any sitemap URL is not live. It POSTs to `https://api.indexnow.org/indexnow` with the nine sitemap URLs.
-7. [ ] **[人工]** Record the launch time. Freeze for 14 days from that time: do not change titles, H1s, or URLs, and do not add pages.
+7. [x] Launch time recorded: **2026-12-08T13:26:20+08:00** (Asia/Shanghai). Freeze until **2026-12-22T13:26:20+08:00**: do not change titles, H1s, or URLs, and do not add pages.
 
-## Verification summary before this file was written
+## Verification summary
 
 - Local `npm run build`: 10 HTML pages built.
 - `npx astro check`: 0 errors, 0 warnings, 0 hints.
 - `npm run verify`: PASS (0 failures).
-- Stage 2 HTTP/calculator/390px checks: PASS (0 failures).
-- Sitemap URLs: 9, all 200 locally.
+- Stage 2 HTTP/calculator/390px checks against **https://semestercalc.com**: PASS (0 failures).
+- Production endpoints: `/`, `/easy-grader/`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and the IndexNow key all return 200 with the expected content types; `/easy-grader` returns a single 301; an unknown path returns 404 with the project 404 page.
+- IndexNow: `POST https://api.indexnow.org/indexnow` → **202**, 9 URLs, at 2026-12-08T13:26:20+08:00.
+- Production Worker version: `758d5417-9813-46db-8665-4909ac5f61c6`.
+- First Cloudflare Workers Build (Git integration) Node log: still pending.

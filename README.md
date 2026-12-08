@@ -2,6 +2,8 @@
 
 Repository: https://github.com/arvinchan2025/semestercalc
 
+Production: https://semestercalc.com
+
 SemesterCalc is a static grade and exam score calculator site built with Astro. It has five calculators, three supporting pages, and a custom 404 page. All calculator logic runs in the browser.
 
 ## Requirements
@@ -65,4 +67,4 @@ Calculator inputs are processed in the browser and are not sent to a server. The
 
 ## Status
 
-Phase 0 (project setup), phase 1 (development), and phase 2 (local verification) are complete. Phase 3 repository work is complete: the repository is pushed to GitHub, the Workers static-assets config, the 3.2–3.6 checklist in `DEPLOY.md`, and the IndexNow key file and script are in place. Cloudflare deployment, domain/DNS setup, analytics, search console submissions, and the live IndexNow POST have not been executed and remain manual steps.
+Phase 0 (project setup), phase 1 (development), and phase 2 (local verification) are complete. The production Worker is deployed at https://semestercalc.com with the apex custom domain attached; the full stage 2 check passes against production. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. The www redirect, Always Use HTTPS, zone-level settings, analytics, GSC/Bing submissions, Git-integrated Workers Builds, and the Cloudflare build-log Node line remain manual; see `DEPLOY.md`.
