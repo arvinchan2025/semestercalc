@@ -182,7 +182,11 @@ main {
 }
 
 .hero h1 {
-  max-width: 18ch;
+  max-width: 24ch;
+}
+
+.hero p {
+  max-width: 64ch;
 }
 
 .hero .lede {
@@ -203,7 +207,7 @@ main {
   align-items: center;
   justify-content: center;
   min-height: 46px;
-  padding: 0.65rem 1.1rem;
+  padding: 0.8rem 1.35rem;
   border: 1px solid var(--accent);
   border-radius: 10px;
   background: var(--accent);
@@ -221,6 +225,7 @@ main {
 }
 
 .button-secondary {
+  padding: 0.65rem 1.1rem;
   background: transparent;
   color: var(--accent-dark);
 }
@@ -231,7 +236,7 @@ main {
 }
 
 .section {
-  padding-block: 1.35rem;
+  padding-block: 2rem;
 }
 
 .section-heading {
@@ -807,6 +812,29 @@ summary:focus-visible {
   border: 0;
 }
 
+@media (max-width: 599px) {
+  .hero {
+    padding-block: 1.5rem 1rem;
+  }
+
+  .hero h1 {
+    font-size: 1.6rem;
+  }
+
+  .hero p {
+    margin-bottom: 0.75em;
+    line-height: 1.5;
+  }
+
+  .hero .lede {
+    font-size: 1rem;
+  }
+
+  .hero-actions {
+    margin-top: 0.8rem;
+  }
+}
+
 @media (min-width: 600px) {
   .wrap {
     padding: 0 1.5rem;
@@ -864,7 +892,16 @@ summary:focus-visible {
   }
 
   .card-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .card-grid > .tool-card {
+    grid-column: span 2;
+  }
+
+  .card-grid > .tool-card:nth-child(4),
+  .card-grid > .tool-card:nth-child(5) {
+    grid-column: span 3;
   }
 
   .footer-grid {
@@ -872,6 +909,6 @@ summary:focus-visible {
   }
 
   .section {
-    padding-block: 1.8rem;
+    padding-block: 3.5rem;
   }
 }
