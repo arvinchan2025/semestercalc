@@ -238,6 +238,7 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 - [ ] **[人工]** Within 24 hours: in Google Search Console, confirm no new coverage errors and that the 9 URL states are unchanged.
 - [ ] **[人工]** Three days after launch: review pvuv error rate and bounce rate against the previous week; record only, do not change code.
 - Constraint note: this was a third code commit and third deployment, explicitly approved after the 3.4 failure. The original two-commit/two-deploy limit is no longer literally met.
+- Global gate: `node ~/.claude/scripts/verify-seo.mjs https://semestercalc.com --paths /privacy/,/terms/ --source .` reports **33/34 PASS**. The sole FAIL is the homepage missing `FAQPage`, which is the intentional project override in `CLAUDE.md` (homepage must have no FAQPage); the project verifier enforces that override and passes. No `seo-verify.config.json` was added, per the no-new-config constraint.
 
 ### 10.5 Freeze
 
