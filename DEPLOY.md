@@ -1,6 +1,6 @@
 # SemesterCalc deployment — Cloudflare Workers static assets
 
-**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `758d5417-9813-46db-8665-4909ac5f61c6`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Git-integrated Workers Builds is not connected yet, so the first Cloudflare build log Node line is still pending. The www record and Always Use HTTPS were reported configured on 2026-12-08, but a post-change check still found www NXDOMAIN and HTTP apex 200; both remain open.
+**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `758d5417-9813-46db-8665-4909ac5f61c6`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is now effective: `http://semestercalc.com/` returns 301 to HTTPS. The www Redirect Rule was added, but `www.semestercalc.com` still has no DNS record (authoritative NXDOMAIN), so the rule is unreachable. Git-integrated Workers Builds is not connected yet, so the first Cloudflare build log Node line is still pending.
 
 All items marked **[人工]** must be completed in the Cloudflare dashboard or another external console.
 
@@ -84,15 +84,15 @@ All three items are required.
    - Match: `http.host eq "www.semestercalc.com"`.
    - Destination: `concat("https://semestercalc.com", http.request.uri.path)`.
    - Type: Static, status **301**, preserve the query string.
-   - Re-checked 2026-12-08 after the reported configuration: `www.semestercalc.com` still returns NXDOMAIN from the authoritative nameserver, with no A or CNAME record. The Redirect Rule cannot receive traffic until the proxied CNAME exists.
+   - Re-checked 2026-12-08 after the Redirect Rule was added: `www.semestercalc.com` still returns NXDOMAIN from the authoritative nameserver, with no A or CNAME record. A Redirect Rule alone does not create DNS; the rule cannot receive traffic until the proxied CNAME exists.
    - The current Wrangler OAuth token has zone read but no DNS/rules write permission, so this must be done in the dashboard.
-3. [ ] **[人工]** SSL/TLS → Edge Certificates → enable **Always Use HTTPS**. Do not enable HSTS. Re-checked 2026-12-08 after the reported configuration: `http://semestercalc.com/` still returns 200 with a `cf-ray` header and no `Location`, so the redirect is not effective. Confirm the toggle was saved on the active `semestercalc.com` zone.
+3. [x] SSL/TLS → Edge Certificates → **Always Use HTTPS** enabled. Verified 2026-12-08: `http://semestercalc.com/` returns 301 to `https://semestercalc.com/`; the query string is preserved on the redirect. HSTS remains off.
 
 ### Domain verification results (2026-12-08)
 
-- `nslookup www.semestercalc.com dane.ns.cloudflare.com` → **NXDOMAIN**; Google and Cloudflare DoH also return NXDOMAIN with no A/CNAME.
+- `nslookup www.semestercalc.com dane.ns.cloudflare.com` → **NXDOMAIN**; Google and Cloudflare DoH also return NXDOMAIN with no A/CNAME. This was re-checked after the Redirect Rule was added.
 - `GET https://www.semestercalc.com/` → connection reset before TLS, consistent with the missing DNS record. The www Redirect Rule is unreachable.
-- `GET http://semestercalc.com/` → **200**, no `Location`, `server: cloudflare`, and a `cf-ray` header. Always Use HTTPS is not active.
+- `GET http://semestercalc.com/` → **301** to `https://semestercalc.com/`; final 200. Always Use HTTPS is active, and the query string is preserved on a path request.
 - `GET https://semestercalc.com/easy-grader` → **301** to `https://semestercalc.com/easy-grader/`; final 200. Query strings are preserved.
 - `https://semestercalc.com/` → 200; no `Strict-Transport-Security` header (HSTS remains off).
 - Cloudflare zone: `semestercalc.com`, active, zone ID `993d208c9678e01f5fc98a8788054a11`, account `Arvinchan2023@gmail.com's Account`. The Wrangler OAuth token can read the zone but receives 403 for zone settings, DNS records, and redirect rulesets, so the configuration itself cannot be inspected or changed with that token.
@@ -107,7 +107,7 @@ All three items are required.
 ## 3.6 Within one hour after launch
 
 1. [ ] **[人工]** Open the home page and `/easy-grader/` in a private window and on a phone; run one calculation on each. Automated headless checks already pass at 390px, but the real private-window and phone pass is still pending.
-2. [ ] **[人工]** Confirm the three redirects, each in one hop. Latest check: `/easy-grader` → 301 passes and preserves the query string; www fails at DNS (NXDOMAIN); `http://semestercalc.com/` returns 200 because Always Use HTTPS is not effective. Complete this after 3.4.
+2. [ ] **[人工]** Confirm the three redirects, each in one hop. Latest check: `/easy-grader` → 301 passes and preserves the query string; `http://semestercalc.com/` → 301 to HTTPS passes; www still fails at DNS (NXDOMAIN). Complete this after the www CNAME is added.
 
    ```bash
    curl -I https://www.semestercalc.com/easy-grader/
