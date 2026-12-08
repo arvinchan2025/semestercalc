@@ -20,67 +20,87 @@ const ogImage = '/og/about.png';
       </p>
     </header>
 
-    <section class="section wrap prose">
-      <h2>What this site does</h2>
-      <p>
-        SemesterCalc collects five focused calculators for the grade questions
-        that come up during a school term. Each tool has its own page, its own
-        formula, worked examples, and a set of common questions. The home page
-        is a hub that points to the five tools.
-      </p>
-      <ul>
-        {TOOLS.map((tool) => (
+    <section class="section wrap longform">
+      <section class="longform-section">
+        <h2>What this site does</h2>
+        <div class="longform-body">
+          <p>
+          SemesterCalc collects five focused calculators for the grade questions
+          that come up during a school term. Each tool has its own page, its own
+          formula, worked examples, and a set of common questions. The home page
+          is a hub that points to the five tools.
+          </p>
+          <ul>
+          {TOOLS.map((tool) => (
           <li>
-            <a href={tool.path}>{tool.name}</a> — {tool.tagline}
+          <a href={tool.path}>{tool.name}</a> — {tool.tagline}
           </li>
-        ))}
-      </ul>
+          ))}
+          </ul>
+        </div>
+      </section>
 
-      <h2>How the calculators work</h2>
-      <p>
-        Every calculation runs in your browser with plain JavaScript. There is
-        no account, no submit button, and no database of grades. The numbers you
-        type are used to update the result on the page and are not sent to a
-        server by SemesterCalc. The formula on each page shows how the result
-        was produced, so you can check the arithmetic yourself.
-      </p>
-      <p>
-        The site uses system fonts and hand-written CSS. It does not load a
-        font CDN, an advertising network, or a client-side UI framework.
-      </p>
+      <section class="longform-section">
+        <h2>How the calculators work</h2>
+        <div class="longform-body">
+          <p>
+          Every calculation runs in your browser with plain JavaScript. There is
+          no account, no submit button, and no database of grades. The numbers you
+          type are used to update the result on the page and are not sent to a
+          server by SemesterCalc. The formula on each page shows how the result
+          was produced, so you can check the arithmetic yourself.
+          </p>
+          <p>
+          The site uses two self-hosted web fonts and hand-written CSS. It does not load a
+          font CDN, an advertising network, or a client-side UI framework.
+          </p>
+        </div>
+      </section>
 
-      <h2>What the results can and cannot tell you</h2>
-      <p>
-        The calculators are arithmetic tools. They can tell you what a set of
-        numbers produces under the formula shown on the page. They cannot tell
-        you how your school will round a grade, whether a teacher accepts extra
-        credit, or how a particular assignment will be marked. Schools and
-        districts can use different grade cutoffs, weights, and rounding rules.
-        Treat every result as an estimate and confirm important decisions with
-        the person or policy that controls the grade.
-      </p>
-      <p>
-        The Easy Grader converts wrong answers into a score; it does not grade
-        the content of a paper. The four student calculators work with course
-        grades; they do not grade papers or evaluate essays.
-      </p>
+      <section class="longform-section">
+        <h2>What the results can and cannot tell you</h2>
+        <div class="longform-body">
+          <p>
+          The calculators are arithmetic tools. They can tell you what a set of
+          numbers produces under the formula shown on the page. They cannot tell
+          you how your school will round a grade, whether a teacher accepts extra
+          credit, or how a particular assignment will be marked. Schools and
+          districts can use different grade cutoffs, weights, and rounding rules.
+          Treat every result as an estimate and confirm important decisions with
+          the person or policy that controls the grade.
+          </p>
+          <p>
+          The Easy Grader converts wrong answers into a score; it does not grade
+          the content of a paper. The four student calculators work with course
+          grades; they do not grade papers or evaluate essays.
+          </p>
+        </div>
+      </section>
 
-      <h2>About the name</h2>
-      <p>
-        The name SemesterCalc reflects the site's focus: the calculations that
-        happen across a semester, from a single quiz score to a final course
-        total. The brand name is written as SemesterCalc in English on every
-        page.
-      </p>
+      <section class="longform-section">
+        <h2>About the name</h2>
+        <div class="longform-body">
+          <p>
+          The name SemesterCalc reflects the site's focus: the calculations that
+          happen across a semester, from a single quiz score to a final course
+          total. The brand name is written as SemesterCalc in English on every
+          page.
+          </p>
+        </div>
+      </section>
 
-      <h2>Feedback and corrections</h2>
-      <p>
-        If a page is unclear, a formula needs a correction, or a calculator
-        behaves unexpectedly, send a note to
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Include the
-        page address and the numbers you entered so the issue can be
-        reproduced.
-      </p>
+      <section class="longform-section">
+        <h2>Feedback and corrections</h2>
+        <div class="longform-body">
+          <p>
+          If a page is unclear, a formula needs a correction, or a calculator
+          behaves unexpectedly, send a note to
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Include the
+          page address and the numbers you entered so the issue can be
+          reproduced.
+          </p>
+        </div>
+      </section>
     </section>
   </article>
 </BaseLayout>

@@ -174,3 +174,28 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 - [ ] **[人工]** Open the site on a phone and confirm the visit is counted.
 - [x] Checked the live `/privacy/` page on 2026-12-08: the new text is present, the old no-analytics sentence is gone, and the page has 1 H1 + 7 H2.
 - [x] Re-checked `www` and Always Use HTTPS on 2026-12-08: `https://www.semestercalc.com/` → 301 `https://semestercalc.com/`; `http://semestercalc.com/` → 301 `https://semestercalc.com/`; both final 200. The previously reported 530/error 1016 was not reproduced; no duplicate rules or www Worker were added.
+
+## 9. Design system deployment (pending human approval)
+
+### 9.1 Build and push
+
+- [ ] Get human approval for the local section 8 results, then push the single design commit and merge it to `main`.
+- [ ] If Git-integrated Workers Builds is connected, let it build and copy the actual Node version line into 3.2.1. If it is not connected, deploy with `npx wrangler deploy` and keep the build-log line pending.
+- [ ] Do not split the design commit: the CSS system, font files, layout containers, and About sentence ship together.
+
+### 9.2 Preview self-check
+
+- [ ] **[人工]** Open the Preview URL and confirm the first screen, five-card section, FAQ expansion, footer columns, and that the rendered fonts are Fraunces and Public Sans rather than fallbacks.
+- [ ] **[人工]** Re-run the section 8 layout checks against the Preview URL before production.
+
+### 9.3 Production deployment
+
+- [ ] **[人工]** Deploy the verified build to production.
+- [ ] Confirm the pvuv tag is still present and unchanged in `<head>` on all pages.
+
+### 9.4 [人工] Within 24 hours after production launch
+
+- [ ] **[人工]** Save one 1440px and one 390px screenshot alongside the pre-redesign screenshots for comparison.
+- [ ] **[人工]** Open the home page and `/easy-grader/` on a real 390px phone; confirm no horizontal scroll and that the calculators are tappable.
+- [ ] **[人工]** In Google Search Console, confirm no new coverage errors and that the six indexed URL states are unchanged.
+- [ ] **[人工]** Three days after launch, review pvuv error rate and bounce rate against the previous week; record only, do not change code.

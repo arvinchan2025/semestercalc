@@ -36,6 +36,20 @@ const ogImageUrl = new URL(ogImage, SITE_URL).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/public-sans-latin-400.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/fraunces-latin-700.woff2"
+      crossorigin
+    />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
@@ -59,7 +73,6 @@ const ogImageUrl = new URL(ogImage, SITE_URL).href;
     <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/logo.png" />
-    <meta name="theme-color" content="#0f2740" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     {jsonLd.map((item) => (
       <script
