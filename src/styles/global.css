@@ -1222,3 +1222,17 @@ input::placeholder {
     animation-iteration-count: 1 !important;
   }
 }
+
+@media (width < 600px) {
+  .page-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .hero .lede {
+    min-height: 5.5em;
+  }
+
+  .hero > p:not(.lede) {
+    min-height: 0;
+  }
+}
