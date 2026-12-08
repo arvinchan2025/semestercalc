@@ -1,6 +1,6 @@
 # SemesterCalc deployment — Cloudflare Workers static assets
 
-**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `f21d4b57-1c73-4389-8a24-fbed8cd3f1cb`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. All three launch redirects pass. The pvuv.ai analytics tag, privacy revision, and CSS layout fix were pushed through `main` at `f707e86` and deployed together in this version. Git-integrated Workers Builds is not connected, so this was a CLI deployment and the first Cloudflare build-log Node line is still pending. The pvuv dashboard checks, zone-level settings, GSC/Bing, and the real-device check remain manual.
+**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `31556373-c344-4962-a0dc-1209822825b0`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. The paper-gradebook redesign and self-hosted fonts were pushed through `main` at `b887d23` and deployed in this version. Git-integrated Workers Builds is not connected, so this was a CLI deployment on local Node 26.14.0 and the first Cloudflare build-log Node line is still pending. The pvuv dashboard checks, zone-level settings, GSC/Bing, section 9.4 manual checks, and the real-device check remain manual.
 
 All items marked **[人工]** must be completed in the Cloudflare dashboard or another external console.
 
@@ -175,23 +175,24 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 - [x] Checked the live `/privacy/` page on 2026-12-08: the new text is present, the old no-analytics sentence is gone, and the page has 1 H1 + 7 H2.
 - [x] Re-checked `www` and Always Use HTTPS on 2026-12-08: `https://www.semestercalc.com/` → 301 `https://semestercalc.com/`; `http://semestercalc.com/` → 301 `https://semestercalc.com/`; both final 200. The previously reported 530/error 1016 was not reproduced; no duplicate rules or www Worker were added.
 
-## 9. Design system deployment (pending human approval)
+## 9. Design system deployment
 
 ### 9.1 Build and push
 
-- [ ] Get human approval for the local section 8 results, then push the single design commit and merge it to `main`.
-- [ ] If Git-integrated Workers Builds is connected, let it build and copy the actual Node version line into 3.2.1. If it is not connected, deploy with `npx wrangler deploy` and keep the build-log line pending.
-- [ ] Do not split the design commit: the CSS system, font files, layout containers, and About sentence ship together.
+- [x] Design commit `b887d23` was pushed and fast-forwarded to `main`.
+- [x] Git-integrated Workers Builds is not connected, so production was deployed with `npx wrangler deploy` on local Node 26.14.0. The Cloudflare build-log Node line remains pending in 3.2.1.
+- [x] The design change was not split: CSS system, four font files, layout containers, and the About sentence shipped in one commit/deployment.
 
 ### 9.2 Preview self-check
 
-- [ ] **[人工]** Open the Preview URL and confirm the first screen, five-card section, FAQ expansion, footer columns, and that the rendered fonts are Fraunces and Public Sans rather than fallbacks.
-- [ ] **[人工]** Re-run the section 8 layout checks against the Preview URL before production.
+- [x] A production-equivalent local preview was checked for first screen, five-card section, FAQ expansion, footer columns, and actual Fraunces/Public Sans loading (`document.fonts` status `loaded`).
+- [ ] **[人工]** Cloudflare's Git-integrated Preview URL was not used because Workers Builds is not connected; use it for future changes.
 
 ### 9.3 Production deployment
 
-- [ ] **[人工]** Deploy the verified build to production.
-- [ ] Confirm the pvuv tag is still present and unchanged in `<head>` on all pages.
+- [x] Production deployed as Worker version `31556373-c344-4962-a0dc-1209822825b0`.
+- [x] The pvuv tag remains unchanged in `<head>` on all pages.
+- [x] Live check: fonts return 200 with `font/woff2`, no Google font references, 390 client/scroll width 390, 1440 H1 2 lines with paragraph widths 600/320, five 204.8px cards, FAQ 6 entries, and calculator regression PASS.
 
 ### 9.4 [人工] Within 24 hours after production launch
 
