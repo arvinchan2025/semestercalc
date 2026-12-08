@@ -63,8 +63,8 @@ The phase 2 script checks the eight required HTTP and layout cases, the three fi
 
 ## Data handling
 
-Calculator inputs are processed in the browser and are not sent to a server. The analytics constant in `src/config/site.ts` is an empty placeholder; no analytics script is loaded. Email feedback goes to `feedback@semestercalc.com`.
+Calculator inputs are processed in the browser and are not sent to a server. pvuv.ai analytics is loaded only in production builds; its site ID and API URL are in `src/config/site.ts`. Email feedback goes to `feedback@semestercalc.com`.
 
 ## Status
 
-Phase 0 (project setup), phase 1 (development), and phase 2 (local verification) are complete. The production Worker is deployed at https://semestercalc.com with the apex custom domain attached; the full stage 2 check passes against production. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS and the www→apex 301 are verified; all three launch redirects pass in one hop and preserve query strings. The pvuv.ai analytics tag and matching privacy revision are prepared on branch `analytics/pvuv` and have not been deployed. Zone-level settings, GSC/Bing submissions, Git-integrated Workers Builds, the Cloudflare build-log Node line, the pvuv dashboard checks, and the real-device check remain manual; see `DEPLOY.md`.
+Phase 0 (project setup), phase 1 (development), and phase 2 (local verification) are complete. The production Worker is deployed at https://semestercalc.com with the apex custom domain attached; the full stage 2 check passes against production. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS and the www→apex 301 are verified; all three launch redirects pass in one hop and preserve query strings. The pvuv.ai analytics tag, privacy revision, and homepage CSS layout fix are deployed in Worker version `f21d4b57-1c73-4389-8a24-fbed8cd3f1cb`; live pages carry the pvuv tag and the privacy page reflects it. pvuv dashboard confirmation, zone-level settings, GSC/Bing submissions, Git-integrated Workers Builds, the Cloudflare build-log Node line, and the real-device check remain manual; see `DEPLOY.md`.

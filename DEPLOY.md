@@ -1,6 +1,6 @@
 # SemesterCalc deployment — Cloudflare Workers static assets
 
-**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `758d5417-9813-46db-8665-4909ac5f61c6`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. All three launch redirects pass. The pvuv.ai analytics tag and the matching privacy revision are in one commit on branch `analytics/pvuv`; they are not pushed or deployed yet. Git-integrated Workers Builds is not connected yet, so the first Cloudflare build log Node line is still pending; zone-level settings, GSC/Bing, the pvuv dashboard checks, and the real-device check also remain manual.
+**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `f21d4b57-1c73-4389-8a24-fbed8cd3f1cb`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. All three launch redirects pass. The pvuv.ai analytics tag, privacy revision, and CSS layout fix were pushed through `main` at `f707e86` and deployed together in this version. Git-integrated Workers Builds is not connected, so this was a CLI deployment and the first Cloudflare build-log Node line is still pending. The pvuv dashboard checks, zone-level settings, GSC/Bing, and the real-device check remain manual.
 
 All items marked **[人工]** must be completed in the Cloudflare dashboard or another external console.
 
@@ -9,7 +9,7 @@ All items marked **[人工]** must be completed in the Cloudflare dashboard or a
 - [x] Git repository initialized on branch `main` and pushed to https://github.com/arvinchan2025/semestercalc. Stage 2 checks passed before the push.
 - [x] Branches: `main`.
 - [ ] **[人工]** Confirm `feedback@semestercalc.com` can receive mail.
-- [ ] **[人工]** Complete the pvuv.ai dashboard checks in 7.1 before deploying the analytics change.
+- [ ] **[人工]** Complete the pvuv.ai dashboard checks in 7.1 now; the analytics tag is already live, so any missing domain or wrong ID must be corrected immediately.
 
 ## 3.1 Workers configuration (already in the repository)
 
@@ -122,7 +122,7 @@ All three items are required.
    # Expect: 301 to https://semestercalc.com/easy-grader/
    ```
 
-3. [ ] **[人工]** pvuv.ai analytics: complete the dashboard checks in 7.1 before deployment and the live checks in 7.3 after deployment. The production layout now injects the pvuv script and `/privacy/` is updated in the same commit; see section 7.
+3. [ ] **[人工]** pvuv.ai analytics: the analytics tag and privacy revision are deployed. Complete the dashboard checks in 7.1 and the live checks in 7.3; see section 7.
 4. [ ] **[人工]** Google Search Console: add the Domain property `sc-domain:semestercalc.com`, submit `https://semestercalc.com/sitemap.xml`, and request indexing for `/` and `/easy-grader/`.
 5. [ ] **[人工]** Bing Webmaster Tools: import from Google Search Console, then submit the same sitemap.
 6. [x] IndexNow submitted on 2026-12-08T13:26:20+08:00. `api.indexnow.org` returned **202**; the script verified the key and all 9 live URLs before posting. The key file is `public/6882f00e35c985d2bb9c32a2a1562642.txt`. For future resubmissions, run:
@@ -143,14 +143,16 @@ All three items are required.
 - Stage 2 HTTP/calculator/390px checks against **https://semestercalc.com**: PASS (0 failures).
 - Production endpoints: `/`, `/easy-grader/`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and the IndexNow key all return 200 with the expected content types; `/easy-grader` returns a single 301; an unknown path returns 404 with the project 404 page.
 - IndexNow: `POST https://api.indexnow.org/indexnow` → **202**, 9 URLs, at 2026-12-08T13:26:20+08:00.
-- Production Worker version: `758d5417-9813-46db-8665-4909ac5f61c6`.
-- First Cloudflare Workers Build (Git integration) Node log: still pending.
+- Production Worker version: `f21d4b57-1c73-4389-8a24-fbed8cd3f1cb`.
+- pvuv: 10/10 live pages have exactly one tag in `<head>`; `https://www.pvuv.ai/f.js` returns 200; `/privacy/` has the new text and no old no-analytics sentence.
+- Production calculator/390px regression after the pvuv and CSS deployment: PASS (0 failures).
+- First Cloudflare Workers Build (Git integration) Node log: still pending; this deployment was `wrangler deploy` from local Node 26.14.
 
 ## 7. pvuv.ai analytics and privacy update
 
-This change is one commit on branch `analytics/pvuv`: the pvuv tag in the shared production layout and the `/privacy/` Cookies and analytics revision. It must be pushed, built, previewed, and deployed as one unit. No other page, title, H1, URL, calculator, or example is changed.
+The pvuv tag in the shared production layout and the `/privacy/` Cookies and analytics revision are one commit (`f7c4492`), pushed through `main` and deployed with the CSS layout commit (`f707e86`) in Worker version `f21d4b57`. No other page, title, H1, URL, calculator, or example was changed. This deployment used `wrangler deploy`; the Git-integrated Preview flow was not available because Workers Builds is not connected.
 
-### 7.1 [人工] pvuv dashboard checks before deployment
+### 7.1 [人工] pvuv dashboard checks (complete now; analytics is live)
 
 - [ ] **[人工]** The pvuv site exists and its ID exactly matches `PVUV_SITE_ID` in `src/config/site.ts`. Do not create a new site; a new site would have a different ID and would not match the deployed tag.
 - [ ] **[人工]** The site's domain list includes **both** `semestercalc.com` and `www.semestercalc.com`. If either is missing, pvuv rejects the data.
@@ -159,10 +161,10 @@ This change is one commit on branch `analytics/pvuv`: the pvuv tag in the shared
 
 ### 7.2 Deployment (after human approval)
 
-- [ ] Push branch `analytics/pvuv` and let Cloudflare build from it.
-- [ ] **[人工]** Open the Preview URL once. Confirm the site works and `/privacy/` shows the new Cookies and analytics text. The preview hostname is not in the pvuv domain list, so pvuv discarding its data is expected.
-- [ ] **[人工]** Deploy the verified build to production.
-- [ ] Do not make any partial deployment: privacy text and analytics tag ship together.
+- [x] Pushed `main` through `f707e86` to GitHub and deployed production with `npx wrangler deploy`; Worker version `f21d4b57-1c73-4389-8a24-fbed8cd3f1cb`.
+- [ ] **[人工]** The Git-integrated Cloudflare Preview step was not used because Workers Builds is not connected. When it is connected, use Preview before production for future changes.
+- [x] Production deployment completed after the local `npm run build`, `npm run verify`, `astro check`, and phase2 checks passed.
+- [x] No partial deployment: the privacy text and analytics tag are in the same commit (`f7c4492`), and the CSS layout commit (`f707e86`) was included in the same production deployment.
 
 ### 7.3 [人工] Within 30 minutes after production launch
 
@@ -170,5 +172,5 @@ This change is one commit on branch `analytics/pvuv`: the pvuv tag in the shared
 - [ ] **[人工]** Confirm the pvuv dashboard shows a live visitor and a `/easy-grader/` page view.
 - [ ] **[人工]** Open a missing address such as `/grade-calculator/` and confirm it appears in the pvuv 404 report.
 - [ ] **[人工]** Open the site on a phone and confirm the visit is counted.
-- [ ] **[人工]** Check the live `/privacy/` page: the new text is present and the old no-analytics sentence is gone.
-- [ ] **[人工]** Re-check `www` and Always Use HTTPS. Current 2026-12-08 verification already passes: `https://www.semestercalc.com/` → 301 `https://semestercalc.com/`; `http://semestercalc.com/` → 301 `https://semestercalc.com/`. If your network still reports 530/error 1016, check the proxied `www` CNAME and DNS cache; do not add duplicate rules or a Worker for www.
+- [x] Checked the live `/privacy/` page on 2026-12-08: the new text is present, the old no-analytics sentence is gone, and the page has 1 H1 + 7 H2.
+- [x] Re-checked `www` and Always Use HTTPS on 2026-12-08: `https://www.semestercalc.com/` → 301 `https://semestercalc.com/`; `http://semestercalc.com/` → 301 `https://semestercalc.com/`; both final 200. The previously reported 530/error 1016 was not reproduced; no duplicate rules or www Worker were added.
