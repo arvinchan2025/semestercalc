@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../config/site';
+
+const title = 'Semester Grade Calculator: Terms & Final';
+const description =
+  'Add two to six grading periods, enter each score and weight, and get your semester total. The calculator normalizes weights that do not add up to 100 percent.';
+const ogImage = '/og/semester-grade-calculator.png';
+
+const periods = [1, 2, 3, 4];
+
+const faqs = [
+  {
+    q: 'What is a semester grade calculator?',
+    a: 'A semester grade calculator combines several grading periods, each with its own score and weight, into one semester total. It is useful when quarters, a midterm, and a final exam all count toward the same course grade.',
+  },
+  {
+    q: 'How do I calculate my semester grade with weights?',
+    a: 'Multiply each period score by its weight, add those products, then divide by the total weight. With scores of 85, 90, 88, and 92 at 25 percent each, the sum is 88.75, which rounds to 88.8 percent.',
+  },
+  {
+    q: 'What if my weights do not add up to 100 percent?',
+    a: 'The calculator still works. It normalizes the result by dividing by the weights you entered and notes the actual total below the result. A 60 percent total is treated as the full set of weights you provided.',
+  },
+  {
+    q: 'Does this work for 9-week and 18-week schedules?',
+    a: 'Yes. Enter one row for each grading period your school uses. A 9-week schedule might use two terms plus an exam, while an 18-week schedule might use Q1, Q2, a midterm, and a final.',
+  },
+  {
+    q: 'How are Q1, Q2, midterm, and final combined?',
+    a: 'Give each item the weight from your syllabus, then enter the score for each one. The total is the weighted average of all four. If a syllabus gives Q1 and Q2 40 percent each and the midterm and final 10 percent each, those are the weights to enter.',
+  },
+  {
+    q: 'Can I enter more than four grading periods?',
+    a: 'Yes. The calculator supports two to six periods. Use the add button to create a fifth or sixth row, and remove a row with its remove link. At least two rows remain available at all times.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.a,
+    },
+  })),
+};
+
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Semester Grade Calculator',
+  url: `${SITE_URL}/semester-grade-calculator/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  description:
+    'Combine two to six grading periods with scores and weights into a semester grade, with normalization when the weights do not total 100 percent.',
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/semester-grade-calculator/"
+  ogImage={ogImage}
+  jsonLd={[faqJsonLd, appJsonLd]}
+>
+  <article>
+    <header class="page-header wrap">
+      <h1>Semester Grade Calculator: Combine Your Terms Into One Total</h1>
+      <p>
+        This semester grade calculator combines two to six grading periods,
+        each with a score and a weight, into one semester total. It fits Q1 and
+        Q2 schedules, 9-week and 18-week calendars, and courses with a midterm
+        and a final exam.
+      </p>
+      <p class="boundary-note">
+        This tool calculates semester course grades; it does not grade papers
+        or evaluate essays.
+      </p>
+    </header>
+
+    <div class="wrap">
+      <section class="calculator" aria-labelledby="calculator-heading">
+        <h2 id="calculator-heading">Semester total calculator</h2>
+        <p class="calculator-intro">
+          Enter the score and weight for each grading period. The total
+          updates as you type.
+        </p>
+
+        <div class="row-list" id="semester-rows">
+          {periods.map((period) => (
+            <div class="score-row" data-row>
+              <div class="row-head">
+                <span class="row-title" data-row-label>Period {period}</span>
+                <button
+                  type="button"
+                  class="row-remove"
+                  data-remove-row
+                  aria-label={`Remove period ${period}`}
+                >Remove</button>
+              </div>
+              <div class="field">
+                <label for={`period-${period}-score`}>Score (%)</label>
+                <input
+                  id={`period-${period}-score`}
+                  class="score"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  placeholder="85"
+                />
+              </div>
+              <div class="field">
+                <label for={`period-${period}-weight`}>Weight (%)</label>
+                <input
+                  id={`period-${period}-weight`}
+                  class="weight"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="25"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="row-actions">
+          <button type="button" class="button button-secondary" id="add-period">
+            Add grading period
+          </button>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <p class="result-main">
+            Semester total: <strong id="result-total">—</strong>
+          </p>
+          <p class="result-note" id="result-note">
+            Add a score to each period you want to include.
+          </p>
+        </div>
+        <p class="calc-message" id="calc-message" role="status"></p>
+      </section>
+    </div>
+
+    <section class="section wrap prose">
+      <h2>What the result means</h2>
+      <p>
+        The semester total is the weighted average of the periods you entered.
+        A result of 88.8% means the scores and weights combine to 88.8 out of
+        100 for the semester. If the weights add up to something other than 100
+        percent, the calculator treats the weights you entered as the full
+        set and normalizes the result; the note under the total shows the
+        actual weight sum.
+      </p>
+      <p>
+        A blank score is ignored. A period with a score but no positive weight
+        cannot contribute, so the page asks for a weight. Scores and weights
+        must stay between 0 and 100.
+      </p>
+
+      <h2>Formula and worked examples</h2>
+      <p>
+        In plain language: multiply each score by its weight, add the results,
+        then divide by the sum of the weights.
+      </p>
+      <p class="formula">
+        semester total = (score₁ × weight₁ + score₂ × weight₂ + … ) ÷
+        (weight₁ + weight₂ + … )
+      </p>
+      <ul class="example-list">
+        <li class="example">
+          <strong>Four 25% periods, scores 85, 90, 88, 92:</strong>
+          (85 + 90 + 88 + 92) ÷ 4 = 88.75, which rounds to 88.8%.
+        </li>
+        <li class="example">
+          <strong>Q1 80% at 40%, Q2 90% at 40%, midterm 85% at 10%, final 95% at 10%:</strong>
+          32 + 36 + 8.5 + 9.5 = 86.0%.
+        </li>
+        <li class="example">
+          <strong>Two periods at 30% each, scores 90 and 80:</strong>
+          (90 × 30 + 80 × 30) ÷ 60 = 85.0%. The note reports a 60.0% weight
+          total and normalizes to it.
+        </li>
+      </ul>
+
+      <h2>When to use this page</h2>
+      <ul>
+        <li>
+          <strong>During the semester:</strong> check the running total after a
+          quarter or 9-week term closes.
+        </li>
+        <li>
+          <strong>Before the final:</strong> see how much the final can move the
+          semester grade at its listed weight.
+        </li>
+        <li>
+          <strong>After a report card:</strong> compare the school's reported
+          semester grade with the scores and weights you have on hand.
+        </li>
+      </ul>
+      <p>
+        Common schedules include two 9-week terms plus a semester exam, four
+        quarters with Q1, Q2, Q3, and Q4, and an 18-week course with a midterm
+        and a final. Use one row for each item in the syllabus and enter the
+        weight exactly as it is printed.
+      </p>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-heading">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq" data-faq>
+        {faqs.map((faq) => (
+          <details>
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="related wrap">
+      <div class="section-heading">
+        <h2>Related calculators</h2>
+      </div>
+      <div class="related-grid">
+        <a class="related-link" href="/weighted-grade-calculator/">
+          Weighted Grade Calculator
+          <span>Use category averages instead of grading periods.</span>
+        </a>
+        <a class="related-link" href="/final-exam-calculator/">
+          Final Exam Calculator
+          <span>Find the final exam score a target semester grade requires.</span>
+        </a>
+        <a class="related-link" href="/">
+          SemesterCalc home
+          <span>See all five grade and exam score tools.</span>
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    import '../../scripts/semester-grade-calculator';
+  </script>
+</BaseLayout>

@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CONTACT_EMAIL } from '../../config/site';
+import { TOOLS } from '../../config/tools';
+
+const title = 'About SemesterCalc — Grade and Exam Score Tools';
+const description =
+  'Learn what SemesterCalc is, which grade and exam calculators it includes, how the tools handle your data, and how to send feedback about the site.';
+const ogImage = '/og/about.png';
+---
+
+<BaseLayout title={title} description={description} path="/about/" ogImage={ogImage}>
+  <article>
+    <header class="page-header wrap">
+      <h1>About SemesterCalc</h1>
+      <p>
+        SemesterCalc is a grade and exam score calculator hub that turns wrong
+        answers, weights, and target scores into clear course results so that
+        teachers and students can plan with confidence.
+      </p>
+    </header>
+
+    <section class="section wrap prose">
+      <h2>What this site does</h2>
+      <p>
+        SemesterCalc collects five focused calculators for the grade questions
+        that come up during a school term. Each tool has its own page, its own
+        formula, worked examples, and a set of common questions. The home page
+        is a hub that points to the five tools.
+      </p>
+      <ul>
+        {TOOLS.map((tool) => (
+          <li>
+            <a href={tool.path}>{tool.name}</a> — {tool.tagline}
+          </li>
+        ))}
+      </ul>
+
+      <h2>How the calculators work</h2>
+      <p>
+        Every calculation runs in your browser with plain JavaScript. There is
+        no account, no submit button, and no database of grades. The numbers you
+        type are used to update the result on the page and are not sent to a
+        server by SemesterCalc. The formula on each page shows how the result
+        was produced, so you can check the arithmetic yourself.
+      </p>
+      <p>
+        The site uses system fonts and hand-written CSS. It does not load a
+        font CDN, an advertising network, or a client-side UI framework.
+      </p>
+
+      <h2>What the results can and cannot tell you</h2>
+      <p>
+        The calculators are arithmetic tools. They can tell you what a set of
+        numbers produces under the formula shown on the page. They cannot tell
+        you how your school will round a grade, whether a teacher accepts extra
+        credit, or how a particular assignment will be marked. Schools and
+        districts can use different grade cutoffs, weights, and rounding rules.
+        Treat every result as an estimate and confirm important decisions with
+        the person or policy that controls the grade.
+      </p>
+      <p>
+        The Easy Grader converts wrong answers into a score; it does not grade
+        the content of a paper. The four student calculators work with course
+        grades; they do not grade papers or evaluate essays.
+      </p>
+
+      <h2>About the name</h2>
+      <p>
+        The name SemesterCalc reflects the site's focus: the calculations that
+        happen across a semester, from a single quiz score to a final course
+        total. The brand name is written as SemesterCalc in English on every
+        page.
+      </p>
+
+      <h2>Feedback and corrections</h2>
+      <p>
+        If a page is unclear, a formula needs a correction, or a calculator
+        behaves unexpectedly, send a note to
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Include the
+        page address and the numbers you entered so the issue can be
+        reproduced.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

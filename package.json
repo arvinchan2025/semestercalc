@@ -1,0 +1,23 @@
+{
+  "name": "semestercalc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "verify": "node scripts/verify-seo.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.4.14",
+    "playwright-core": "^1.65.2",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.1"
+  }
+}

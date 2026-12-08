@@ -1,0 +1,24 @@
+# SemesterCalc
+
+SemesterCalc is a grade and exam score calculator hub that turns wrong answers, weights, and target scores into clear course results so that teachers and students can plan with confidence.
+
+## How it works
+
+Each calculator runs in the browser and updates its result as you type. There is no account and no calculate button. The five tools cover wrong-answer scoring for teachers, the final exam score a target requires, semester totals from several grading periods, course totals from weighted categories, and a final grade projection from a known final exam estimate.
+
+## Pages
+
+- https://semestercalc.com/ — Home hub with links to the five grade and exam score calculators.
+- https://semestercalc.com/easy-grader/ — Convert a question total and wrong answers into a percentage and letter grade, with a 100-point scale table.
+- https://semestercalc.com/final-exam-calculator/ — Work backward from a current grade and target to the final exam score needed.
+- https://semestercalc.com/semester-grade-calculator/ — Combine two to six grading periods, scores, and weights into a semester total.
+- https://semestercalc.com/weighted-grade-calculator/ — Combine category averages and weights, including homework, quizzes, midterm, and final.
+- https://semestercalc.com/final-grade-calculator/ — Project a course grade and letter from a current grade, final weight, and final exam estimate.
+- https://semestercalc.com/about/ — What SemesterCalc is and how the calculators work.
+- https://semestercalc.com/privacy/ — How calculator input, email messages, and server requests are handled.
+- https://semestercalc.com/terms/ — Terms for using the site and its calculators.
+
+## Not indexed
+
+- /404 — Error page served for missing paths. It carries noindex and is not in the sitemap.
+- /cdn-cgi/ — Cloudflare-managed path, disallowed in robots.txt.

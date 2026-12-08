@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "semestercalc",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    // html_handling has three official values: auto-trailing-slash (the default),
+    // force-trailing-slash, and drop-trailing-slash. The default can serve a
+    // root-level foo.html at a slashless path as a separate file, so this is
+    // pinned to force-trailing-slash to keep exactly one URL form across the site.
+    "html_handling": "force-trailing-slash",
+    // not_found_handling serves the nearest 404.html with a 404 status when a
+    // request does not match an asset. Without it, dist/404.html is not used.
+    "not_found_handling": "404-page"
+  }
+}

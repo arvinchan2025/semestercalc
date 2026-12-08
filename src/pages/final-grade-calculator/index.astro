@@ -1,0 +1,304 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../config/site';
+
+const title = 'Final Grade Calculator: Current Grade + Final';
+const description =
+  'Enter your current grade, final exam weight, and expected final score to see your course result and letter grade, with the formula and examples.';
+const ogImage = '/og/final-grade-calculator.png';
+
+const faqs = [
+  {
+    q: 'What is a final grade calculator?',
+    a: 'A final grade calculator combines a current course grade, the final exam weight, and a final exam score to project the overall course grade. It is a forward calculation from a final score you already expect.',
+  },
+  {
+    q: 'How do I calculate my final grade with a final exam?',
+    a: 'Multiply the current grade by the non-final share of the course, multiply the final exam score by the final weight, and add the two. With 85 current, a 40 percent final, and 90 on the final, the result is 87.0 percent.',
+  },
+  {
+    q: 'What letter grade will I get?',
+    a: 'The page applies the common 10-point scale: A at 90.0 and above, B from 80.0 to 89.9, C from 70.0 to 79.9, D from 60.0 to 69.9, and F below 60.0. Your school may use different cutoffs.',
+  },
+  {
+    q: 'What if the final exam is worth 0 percent?',
+    a: 'A weight of 0 means the final does not change the course grade, so the result equals the current grade. A weight of 100 means the final is the entire course grade, so the result equals the final exam score.',
+  },
+  {
+    q: 'How is this different from the final exam calculator?',
+    a: 'This page starts with a final exam score and projects the course grade. The final exam calculator starts with a target course grade and works backward to the final exam score that target requires.',
+  },
+  {
+    q: 'Can I enter decimal grades?',
+    a: 'Yes. Grades and weights accept one decimal place, such as 87.5 or 42.5. The result is rounded to one decimal place and the letter grade is assigned from that rounded value.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.a,
+    },
+  })),
+};
+
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Final Grade Calculator',
+  url: `${SITE_URL}/final-grade-calculator/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  description:
+    'Combine a current course grade, a final exam weight, and a final exam estimate into a projected course grade and letter grade.',
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/final-grade-calculator/"
+  ogImage={ogImage}
+  jsonLd={[faqJsonLd, appJsonLd]}
+>
+  <article>
+    <header class="page-header wrap">
+      <h1>Final Grade Calculator: See Your Course Result Before the Final Lands</h1>
+      <p>
+        This final grade calculator combines your current course grade, the
+        final exam weight, and the score you expect on the final. It returns
+        the overall course grade and the matching letter grade.
+      </p>
+      <p class="boundary-note">
+        This tool calculates semester course grades; it does not grade papers
+        or evaluate essays.
+      </p>
+    </header>
+
+    <div class="wrap">
+      <section class="calculator" aria-labelledby="calculator-heading">
+        <h2 id="calculator-heading">Final grade projection</h2>
+        <p class="calculator-intro">
+          Enter the current grade, the final's weight, and a final exam
+          estimate. The result updates as you type.
+        </p>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="current-grade">Current grade (%)</label>
+            <div class="number-control">
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="current-grade"
+                data-step="-1"
+                aria-label="Decrease current grade"
+              >−</button>
+              <input
+                id="current-grade"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="100"
+                step="0.1"
+                value="85"
+              />
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="current-grade"
+                data-step="1"
+                aria-label="Increase current grade"
+              >+</button>
+            </div>
+            <span class="hint">Your grade before the final.</span>
+          </div>
+
+          <div class="field">
+            <label for="final-weight">Final exam weight (%)</label>
+            <div class="number-control">
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="final-weight"
+                data-step="-1"
+                aria-label="Decrease final exam weight"
+              >−</button>
+              <input
+                id="final-weight"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="100"
+                step="0.1"
+                value="40"
+              />
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="final-weight"
+                data-step="1"
+                aria-label="Increase final exam weight"
+              >+</button>
+            </div>
+            <span class="hint">How much the final counts.</span>
+          </div>
+
+          <div class="field">
+            <label for="final-estimate">Final exam estimate (%)</label>
+            <div class="number-control">
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="final-estimate"
+                data-step="-1"
+                aria-label="Decrease final exam estimate"
+              >−</button>
+              <input
+                id="final-estimate"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="100"
+                step="0.1"
+                value="90"
+              />
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="final-estimate"
+                data-step="1"
+                aria-label="Increase final exam estimate"
+              >+</button>
+            </div>
+            <span class="hint">The final score you expect.</span>
+          </div>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <div class="result-grid">
+            <div class="result-tile">
+              <span class="result-label">Final grade</span>
+              <span class="result-value" id="result-final">87.0%</span>
+            </div>
+            <div class="result-tile">
+              <span class="result-label">Letter</span>
+              <span class="result-value" id="result-letter">B</span>
+            </div>
+            <div class="result-tile">
+              <span class="result-label">Final weight</span>
+              <span class="result-value" id="result-weight">40.0%</span>
+            </div>
+          </div>
+          <p class="result-note" id="result-note">
+            The current grade contributes 51.0 points; the final contributes
+            36.0.
+          </p>
+        </div>
+        <p class="calc-message" id="calc-message" role="status"></p>
+      </section>
+    </div>
+
+    <section class="section wrap prose">
+      <h2>What the result means</h2>
+      <p>
+        The final grade is the course percentage after the final exam is
+        included at its listed weight. A result of 87.0% is a B on the common
+        10-point scale. A final weight of 0 leaves the current grade unchanged,
+        while a weight of 100 makes the final exam score the entire course
+        grade.
+      </p>
+      <p>
+        If you want to know what score you need on the final to reach a target,
+        use the <a href="/final-exam-calculator/">Final Exam Calculator</a>. It
+        solves the same relationship in the opposite direction.
+      </p>
+
+      <h2>Formula and worked examples</h2>
+      <p>
+        In plain language: the current grade fills the part of the course that
+        is not the final, and the final estimate fills the rest. A 40% final
+        weight is 0.40 in the formula.
+      </p>
+      <p class="formula">
+        final grade = current × (1 − final weight as a decimal) + final estimate
+        × final weight as a decimal
+      </p>
+      <ul class="example-list">
+        <li class="example">
+          <strong>Current 85%, final worth 40%, final estimate 90%:</strong>
+          85 × 0.6 + 90 × 0.4 = 51 + 36 = 87.0%, which is a B.
+        </li>
+        <li class="example">
+          <strong>Current 78%, final worth 25%, final estimate 86%:</strong>
+          78 × 0.75 + 86 × 0.25 = 58.5 + 21.5 = 80.0%, which is a B.
+        </li>
+        <li class="example">
+          <strong>Current 92%, final worth 30%, final estimate 85%:</strong>
+          92 × 0.7 + 85 × 0.3 = 64.4 + 25.5 = 89.9%, which is a B.
+        </li>
+      </ul>
+
+      <h2>When to use this page</h2>
+      <ul>
+        <li>
+          <strong>Before the final:</strong> test a range of final exam scores
+          and see which letter grades are possible.
+        </li>
+        <li>
+          <strong>After the final:</strong> enter the actual final score and
+          confirm the course grade you expect on the report card.
+        </li>
+        <li>
+          <strong>Comparing scenarios:</strong> keep the current grade fixed
+          and change only the final estimate to see how sensitive the course
+          grade is to the last exam.
+        </li>
+      </ul>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-heading">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq" data-faq>
+        {faqs.map((faq) => (
+          <details>
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="related wrap">
+      <div class="section-heading">
+        <h2>Related calculators</h2>
+      </div>
+      <div class="related-grid">
+        <a class="related-link" href="/final-exam-calculator/">
+          Final Exam Calculator
+          <span>Work backward from a target grade to the final score needed.</span>
+        </a>
+        <a class="related-link" href="/weighted-grade-calculator/">
+          Weighted Grade Calculator
+          <span>Combine homework, quiz, and exam categories by weight.</span>
+        </a>
+        <a class="related-link" href="/">
+          SemesterCalc home
+          <span>See all five grade and exam score tools.</span>
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    import '../../scripts/final-grade-calculator';
+  </script>
+</BaseLayout>

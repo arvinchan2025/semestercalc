@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../config/site';
+
+const title = 'Weighted Grade Calculator — Categories & Weights';
+const description =
+  'Enter category averages and weights to see your course grade. Homework, quizzes, midterm, and final are ready to edit, with normalization when weights miss 100.';
+const ogImage = '/og/weighted-grade-calculator.png';
+
+const categories = [
+  { name: 'Homework', weight: 20 },
+  { name: 'Quizzes', weight: 20 },
+  { name: 'Midterm', weight: 25 },
+  { name: 'Final', weight: 35 },
+];
+
+const faqs = [
+  {
+    q: 'What is a weighted grade calculator?',
+    a: 'A weighted grade calculator combines category averages according to the share each category contributes to a course. It answers the question of what one overall course percentage the categories produce.',
+  },
+  {
+    q: 'How do I calculate a weighted grade?',
+    a: 'Multiply each category average by its weight, add the products, then divide by the total weight. Homework at 88 with a 20 percent weight contributes 17.6 points to the weighted total.',
+  },
+  {
+    q: 'What if my weights do not add up to 100 percent?',
+    a: 'The calculator normalizes by the weights you entered and shows the actual weight total under the result. This is useful when a syllabus lists only the categories you have graded so far.',
+  },
+  {
+    q: 'Can I rename the categories?',
+    a: 'Yes. Each category name is an editable text field. Replace Homework, Quizzes, Midterm, or Final with the names from your syllabus, such as Labs, Projects, or Participation.',
+  },
+  {
+    q: 'How are homework, quizzes, midterm, and final combined?',
+    a: 'Each category keeps its own average and weight. The course total is the sum of category average times category weight, divided by the sum of the weights. A category with a higher weight moves the total more.',
+  },
+  {
+    q: 'Does this calculator produce a GPA?',
+    a: 'No. It produces a percentage for one course. A GPA converts course grades into grade points and often weights courses by credits, which is a different calculation.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.a,
+    },
+  })),
+};
+
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Weighted Grade Calculator',
+  url: `${SITE_URL}/weighted-grade-calculator/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  description:
+    'Combine category averages and weights, with editable category names and normalization when the weights do not total 100 percent.',
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/weighted-grade-calculator/"
+  ogImage={ogImage}
+  jsonLd={[faqJsonLd, appJsonLd]}
+>
+  <article>
+    <header class="page-header wrap">
+      <h1>Weighted Grade Calculator: Turn Category Averages Into a Course Grade</h1>
+      <p>
+        This weighted grade calculator combines category averages and their
+        weights into one course total. Homework, quizzes, the midterm, and the
+        final are ready to edit, and every category name can be replaced with
+        the wording from your syllabus.
+      </p>
+      <p class="boundary-note">
+        This tool calculates semester course grades; it does not grade papers
+        or evaluate essays.
+      </p>
+    </header>
+
+    <div class="wrap">
+      <section class="calculator" aria-labelledby="calculator-heading">
+        <h2 id="calculator-heading">Category weight calculator</h2>
+        <p class="calculator-intro">
+          Enter each category average and its weight. The course total updates
+          as you type.
+        </p>
+
+        <div class="row-list" id="weighted-rows">
+          {categories.map((category, index) => (
+            <div class="score-row" data-row>
+              <div class="row-head">
+                <span class="row-title" data-row-label>Category {index + 1}</span>
+                <button
+                  type="button"
+                  class="row-remove"
+                  data-remove-row
+                  aria-label={`Remove category ${index + 1}`}
+                >Remove</button>
+              </div>
+              <div class="field name-field">
+                <label for={`category-${index + 1}-name`}>Category name</label>
+                <input
+                  id={`category-${index + 1}-name`}
+                  class="name"
+                  type="text"
+                  value={category.name}
+                />
+              </div>
+              <div class="field">
+                <label for={`category-${index + 1}-score`}>Average (%)</label>
+                <input
+                  id={`category-${index + 1}-score`}
+                  class="score"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  placeholder="88"
+                />
+              </div>
+              <div class="field">
+                <label for={`category-${index + 1}-weight`}>Weight (%)</label>
+                <input
+                  id={`category-${index + 1}-weight`}
+                  class="weight"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value={category.weight}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="row-actions">
+          <button type="button" class="button button-secondary" id="add-category">
+            Add category
+          </button>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <p class="result-main">
+            Course weighted total: <strong id="result-total">—</strong>
+          </p>
+          <p class="result-note" id="result-note">
+            Add an average to each category you want to include.
+          </p>
+        </div>
+        <p class="calc-message" id="calc-message" role="status"></p>
+      </section>
+    </div>
+
+    <section class="section wrap prose">
+      <h2>What the result means</h2>
+      <p>
+        The weighted total is the course percentage implied by your category
+        averages and weights. If homework is 88 at 20 percent, quizzes are 92
+        at 20 percent, the midterm is 85 at 25 percent, and the final is 90 at
+        35 percent, the total is 88.8 percent.
+      </p>
+      <p>
+        Weights that do not add up to 100 percent are normalized. The note
+        under the total reports the actual sum, so you can tell whether you
+        entered a partial gradebook or a complete one. A blank average is
+        ignored; an entered average needs a positive weight.
+      </p>
+
+      <h2>Formula and worked examples</h2>
+      <p>
+        In plain language: multiply each category average by its weight, add
+        the products, then divide by the sum of the weights.
+      </p>
+      <p class="formula">
+        course total = (average₁ × weight₁ + average₂ × weight₂ + … ) ÷
+        (weight₁ + weight₂ + … )
+      </p>
+      <ul class="example-list">
+        <li class="example">
+          <strong>Homework 88 at 20%, quizzes 92 at 20%, midterm 85 at 25%, final 90 at 35%:</strong>
+          17.6 + 18.4 + 21.25 + 31.5 = 88.75, which rounds to 88.8%.
+        </li>
+        <li class="example">
+          <strong>Two categories, 80 at 50% and 90 at 50%:</strong>
+          (80 × 50 + 90 × 50) ÷ 100 = 85.0%.
+        </li>
+        <li class="example">
+          <strong>Two categories, 95 at 30% and 85 at 20%:</strong>
+          (95 × 30 + 85 × 20) ÷ 50 = 91.0%. The note reports a 50.0% weight
+          total and normalizes to it.
+        </li>
+      </ul>
+
+      <h2>When to use this page</h2>
+      <ul>
+        <li>
+          <strong>Mid-semester:</strong> combine the categories graded so far
+          and see the current course percentage.
+        </li>
+        <li>
+          <strong>Before a final:</strong> change the final category average to
+          compare a few possible outcomes.
+        </li>
+        <li>
+          <strong>Checking a syllabus:</strong> confirm that the listed weights
+          add up as expected and see how much each category can move the total.
+        </li>
+      </ul>
+      <p>
+        Use category names that match the syllabus. Typical schemes include
+        Homework, Quizzes, Labs, Projects, Participation, Midterm, and Final.
+        The calculator treats every row the same way; the names are labels for
+        you, not special cases.
+      </p>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-heading">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq" data-faq>
+        {faqs.map((faq) => (
+          <details>
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="related wrap">
+      <div class="section-heading">
+        <h2>Related calculators</h2>
+      </div>
+      <div class="related-grid">
+        <a class="related-link" href="/semester-grade-calculator/">
+          Semester Grade Calculator
+          <span>Use grading periods or terms instead of category averages.</span>
+        </a>
+        <a class="related-link" href="/final-grade-calculator/">
+          Final Grade Calculator
+          <span>Project a course grade from a known final exam estimate.</span>
+        </a>
+        <a class="related-link" href="/">
+          SemesterCalc home
+          <span>See all five grade and exam score tools.</span>
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    import '../../scripts/weighted-grade-calculator';
+  </script>
+</BaseLayout>

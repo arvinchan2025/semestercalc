@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TOOLS } from '../config/tools';
+
+const title = 'Page Not Found — SemesterCalc';
+const description =
+  'The page you requested does not exist on SemesterCalc. Use the links below to return to the home page or open one of the grade and exam score calculators.';
+const ogImage = '/og/home.png';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  noindex={true}
+>
+  <section class="not-found wrap">
+    <p class="status-code" aria-hidden="true">404</p>
+    <h1>Page Not Found</h1>
+    <p class="lede">
+      The page you requested does not exist on SemesterCalc. It may have moved,
+      or the address may have a typo.
+    </p>
+    <div class="not-found-links">
+      <a class="button" href="/">Go to the home page</a>
+    </div>
+    <div class="related-grid not-found-tools">
+      {TOOLS.map((tool) => (
+        <a class="related-link" href={tool.path}>
+          {tool.name}
+          <span>{tool.tagline}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

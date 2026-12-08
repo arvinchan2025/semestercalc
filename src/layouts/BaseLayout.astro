@@ -1,0 +1,125 @@
+---
+import '../styles/global.css';
+import { SITE_NAME, SITE_URL, CONTACT_EMAIL } from '../config/site';
+import { TOOLS } from '../config/tools';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  ogImage: string;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogImage,
+  jsonLd = [],
+  noindex = false,
+} = Astro.props;
+
+const canonical = path ? new URL(path, SITE_URL).href : undefined;
+const ogImageUrl = new URL(ogImage, SITE_URL).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow'}
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta name="theme-color" content="#0f2740" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    {jsonLd.map((item) => (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(item).replace(/</g, '\\u003c')}
+      ></script>
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label={`${SITE_NAME} home`}>
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>{SITE_NAME}</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/#tools">Calculators</a>
+          <a href="/about/">About</a>
+          <a href="/privacy/">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <p class="footer-brand">{SITE_NAME}</p>
+            <p>
+              Grade and exam score tools for teachers, students, and parents.
+              Every calculation runs in your browser.
+            </p>
+            <p>
+              <a href={`mailto:${CONTACT_EMAIL}`}>Send feedback</a>
+            </p>
+          </div>
+          <div>
+            <p class="footer-heading">Calculators</p>
+            <ul class="footer-links">
+              {TOOLS.map((tool) => (
+                <li><a href={tool.path}>{tool.name}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p class="footer-heading">Site</p>
+            <ul class="footer-links">
+              <li><a href="/">Home</a></li>
+              <li><a href="/about/">About</a></li>
+              <li><a href="/privacy/">Privacy Policy</a></li>
+              <li><a href="/terms/">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer-note">
+          Scores and grades are entered only in your browser and are not sent
+          to a server.
+        </p>
+        <p class="footer-copy">© SemesterCalc</p>
+      </div>
+    </footer>
+  </body>
+</html>

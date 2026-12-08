@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CONTACT_EMAIL } from '../../config/site';
+
+const title = 'Terms of Service — SemesterCalc';
+const description =
+  "Read the terms for using SemesterCalc's grade and exam calculators, including acceptable use, result accuracy, intellectual property, and limits of liability.";
+const ogImage = '/og/terms.png';
+---
+
+<BaseLayout title={title} description={description} path="/terms/" ogImage={ogImage}>
+  <article>
+    <header class="page-header wrap">
+      <h1>Terms of Service</h1>
+      <p>
+        These terms apply when you use SemesterCalc and its grade and exam
+        score calculators.
+      </p>
+    </header>
+
+    <section class="section wrap prose">
+      <h2>Using the site</h2>
+      <p>
+        By using SemesterCalc, you agree to these terms. If you do not agree,
+        please do not use the site. The calculators are provided for personal,
+        educational, and classroom planning use.
+      </p>
+
+      <h2>What the calculators do</h2>
+      <p>
+        The calculators perform arithmetic based on the values you enter and
+        the formula shown on each page. They are informational tools. They do
+        not connect to a school grading system, submit grades, or replace a
+        teacher's or institution's official record.
+      </p>
+
+      <h2>Results are estimates</h2>
+      <p>
+        A result depends entirely on the numbers you enter and the formula
+        described on the page. Schools, districts, and teachers can use
+        different weights, cutoffs, rounding rules, and policies for extra
+        credit or dropped assignments. Confirm important grades with the
+        instructor or the official grade report. SemesterCalc does not
+        guarantee that a result will match a school's final grade.
+      </p>
+
+      <h2>Acceptable use</h2>
+      <p>
+        Do not use the site to break the law, interfere with the site or its
+        hosting, attempt to gain unauthorized access, or send automated traffic
+        that degrades service for other people. Do not present the site as your
+        own product or remove attribution from copies you are permitted to
+        make.
+      </p>
+
+      <h2>Intellectual property</h2>
+      <p>
+        The site's text, design, and code are part of the SemesterCalc project.
+        You may use the calculators and share links to them. You may not
+        republish the site wholesale, present it as your own product, or use
+        its content to operate a competing copy without permission.
+      </p>
+
+      <h2>No warranty</h2>
+      <p>
+        The site is provided as is and as available, without warranties of any
+        kind, whether express or implied, including fitness for a particular
+        purpose and freedom from errors. The site may change, be unavailable,
+        or contain mistakes.
+      </p>
+
+      <h2>Limitation of liability</h2>
+      <p>
+        To the extent permitted by law, SemesterCalc is not liable for indirect,
+        incidental, or consequential losses arising from use of the site,
+        including decisions made from a calculated result.
+      </p>
+
+      <h2>Changes to these terms</h2>
+      <p>
+        These terms may be updated when the site changes. Continued use after an
+        update means the current version applies. The page you are reading is
+        the current version.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms can be sent to
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

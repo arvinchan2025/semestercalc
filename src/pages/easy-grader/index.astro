@@ -1,0 +1,320 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../config/site';
+import { format1, letterGrade } from '../../lib/grades';
+
+const title = 'Easy Grader — Score Papers by Wrong Answers';
+const description =
+  'Use this easy grader to turn total questions and wrong answers into a percentage score and letter grade. It includes a 100-point scale table and clear examples.';
+const ogImage = '/og/easy-grader.png';
+
+const totals = [10, 20, 25, 50, 100];
+const wrongCounts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const scaleRows = wrongCounts.map((wrong) => ({
+  wrong,
+  cells: totals.map((total) => {
+    const percent = ((total - wrong) / total) * 100;
+    return {
+      score: format1(percent),
+      letter: letterGrade(percent),
+    };
+  }),
+}));
+
+const faqs = [
+  {
+    q: 'What is an easy grader?',
+    a: 'An easy grader is a quick scoring chart or tool that converts the number of wrong answers on a paper into a percentage and letter grade. Teachers use one to mark a quiz without doing the division by hand.',
+  },
+  {
+    q: 'How do I calculate a test score from wrong answers?',
+    a: 'Subtract the wrong answers from the total questions to get the number correct. Divide that number by the total and multiply by 100. For example, 20 questions with 3 wrong gives 17 correct and a score of 85.0 percent.',
+  },
+  {
+    q: 'What letter grade is 85 percent?',
+    a: 'On the common 10-point scale used here, 85.0 percent is a B. The same scale gives an A at 90.0 and above, a C from 70.0 to 79.9, a D from 60.0 to 69.9, and an F below 60.0.',
+  },
+  {
+    q: 'Does this easy grader work for any number of questions?',
+    a: 'It works for any whole-number total from 1 to 500. Enter the total first, then the number of wrong answers. The percentage and letter update immediately, and the table below covers common totals from 10 to 100 questions.',
+  },
+  {
+    q: 'Can I use this as an EZ Grader or QuickGrade alternative?',
+    a: 'Yes. EZ Grader and QuickGrade are familiar names for wrong-answer scoring charts. This page does the same conversion for the total you enter, and it also shows the letter grade and a 100-point scale table.',
+  },
+  {
+    q: 'Does this tool grade the content of a paper?',
+    a: 'No. It only converts the number of wrong answers into a score. It does not read answers, judge writing, or decide partial credit. Enter the number of questions you consider wrong after your own marking.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.a,
+    },
+  })),
+};
+
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Easy Grader',
+  url: `${SITE_URL}/easy-grader/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  description:
+    'Convert a paper total and wrong answers into a percentage score, a letter grade, and a 100-point scale lookup table.',
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/easy-grader/"
+  ogImage={ogImage}
+  jsonLd={[faqJsonLd, appJsonLd]}
+>
+  <article>
+    <header class="page-header wrap">
+      <h1>Easy Grader: Convert Wrong Answers Into a Percentage Score</h1>
+      <p>
+        This easy grader turns a paper's total question count and wrong answers
+        into a percentage score and a letter grade. It is built for quick
+        marking at a desk, at home, or on a phone.
+      </p>
+      <p class="boundary-note">
+        This tool converts wrong answers into a score. It does not grade the
+        content of papers.
+      </p>
+    </header>
+
+    <div class="wrap">
+      <section class="calculator" aria-labelledby="calculator-heading">
+        <h2 id="calculator-heading">Wrong-answer score calculator</h2>
+        <p class="calculator-intro">
+          Enter the number of questions and the number missed. The score
+          updates as you type.
+        </p>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="total-questions">Total questions</label>
+            <div class="number-control">
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="total-questions"
+                data-step="-1"
+                aria-label="Decrease total questions"
+              >−</button>
+              <input
+                id="total-questions"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="500"
+                step="1"
+                value="20"
+              />
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="total-questions"
+                data-step="1"
+                aria-label="Increase total questions"
+              >+</button>
+            </div>
+            <span class="hint">Whole number from 1 to 500.</span>
+          </div>
+
+          <div class="field">
+            <label for="wrong-answers">Wrong answers</label>
+            <div class="number-control">
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="wrong-answers"
+                data-step="-1"
+                aria-label="Decrease wrong answers"
+              >−</button>
+              <input
+                id="wrong-answers"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="500"
+                step="1"
+                value="3"
+              />
+              <button
+                type="button"
+                class="step-button"
+                data-step-target="wrong-answers"
+                data-step="1"
+                aria-label="Increase wrong answers"
+              >+</button>
+            </div>
+            <span class="hint">Cannot be higher than the total.</span>
+          </div>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <div class="result-grid">
+            <div class="result-tile">
+              <span class="result-label">Correct</span>
+              <span class="result-value" id="result-correct">17</span>
+            </div>
+            <div class="result-tile">
+              <span class="result-label">Score</span>
+              <span class="result-value" id="result-percent">85.0%</span>
+            </div>
+            <div class="result-tile">
+              <span class="result-label">Letter</span>
+              <span class="result-value" id="result-letter">B</span>
+            </div>
+          </div>
+        </div>
+        <p class="calc-message" id="calc-message" role="status"></p>
+      </section>
+    </div>
+
+    <section class="section wrap prose">
+      <h2>What the result means</h2>
+      <p>
+        The percentage is the share of questions answered correctly. A score
+        of 85.0% means 17 of 20 questions were correct, which is a B on the
+        common 10-point scale. If every answer is wrong, the result is 0.0% and
+        an F; if none are wrong, it is 100.0% and an A. A wrong-answer count
+        above the question total is not valid, and a total of zero has no
+        percentage.
+      </p>
+
+      <h2>Formula, examples, and the 100-point scale</h2>
+      <p>
+        In plain language: subtract the wrong answers from the total to get the
+        number correct, divide by the total, then multiply by 100.
+      </p>
+      <p class="formula">
+        score = ((total questions − wrong answers) ÷ total questions) × 100
+      </p>
+      <ul class="example-list">
+        <li class="example">
+          <strong>20 questions, 3 wrong:</strong> 17 correct; 17 ÷ 20 × 100 =
+          85.0%, which is a B.
+        </li>
+        <li class="example">
+          <strong>50 questions, 7 wrong:</strong> 43 correct; 43 ÷ 50 × 100 =
+          86.0%, which is a B.
+        </li>
+        <li class="example">
+          <strong>25 questions, 2 wrong:</strong> 23 correct; 23 ÷ 25 × 100 =
+          92.0%, which is an A.
+        </li>
+      </ul>
+
+      <h3>100-point grading scale by question total</h3>
+      <p class="table-caption">
+        Find the question total across the top and the number of wrong answers
+        down the side. Each cell shows the percentage and the letter on the
+        same 10-point scale.
+      </p>
+      <table class="scale-table">
+        <caption class="visually-hidden">
+          Percentage score and letter grade for 10, 20, 25, 50, and 100
+          questions with 1 to 10 wrong answers
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Wrong</th>
+            {totals.map((total) => (
+              <th scope="col">{total} Qs</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {scaleRows.map((row) => (
+            <tr>
+              <th scope="row">{row.wrong}</th>
+              {row.cells.map((cell) => (
+                <td>{cell.score} {cell.letter}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="table-note">
+        Each district and school can set different cutoffs. This table uses the
+        most common 10-point scale: A at 90.0 and above, B from 80.0 to 89.9, C
+        from 70.0 to 79.9, D from 60.0 to 69.9, and F below 60.0.
+      </p>
+
+      <h2>When to use this page</h2>
+      <ul>
+        <li>
+          <strong>During marking:</strong> keep the page open while working
+          through a stack of quizzes and check a score as each paper is
+          finished.
+        </li>
+        <li>
+          <strong>Before a retake:</strong> see how many wrong answers a student
+          can afford and still reach a target letter.
+        </li>
+        <li>
+          <strong>After handing papers back:</strong> confirm a score you
+          already wrote and answer questions about how the percentage was
+          reached.
+        </li>
+      </ul>
+      <p>
+        Other names for this kind of chart include EZ Grader, QuickGrade, and a
+        100 point grading scale. They all start from the same two numbers: the
+        question total and the number wrong.
+      </p>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-heading">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq" data-faq>
+        {faqs.map((faq) => (
+          <details>
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="related wrap">
+      <div class="section-heading">
+        <h2>Related calculators</h2>
+      </div>
+      <div class="related-grid">
+        <a class="related-link" href="/final-grade-calculator/">
+          Final Grade Calculator
+          <span>Add a final exam estimate to a current course grade.</span>
+        </a>
+        <a class="related-link" href="/semester-grade-calculator/">
+          Semester Grade Calculator
+          <span>Combine terms, midterms, and finals into one total.</span>
+        </a>
+        <a class="related-link" href="/">
+          SemesterCalc home
+          <span>See all five grade and exam score tools.</span>
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    import '../../scripts/easy-grader';
+  </script>
+</BaseLayout>

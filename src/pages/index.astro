@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME, SITE_URL, CONTACT_EMAIL } from '../config/site';
+import { TOOLS } from '../config/tools';
+
+const title = 'SemesterCalc — Grade & Exam Score Calculators';
+const description =
+  'SemesterCalc offers five free grade and exam score calculators for teachers and students. Enter your numbers and get a clear result with the formula explained.';
+const ogImage = '/og/home.png';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/logo.png`,
+    email: CONTACT_EMAIL,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    description:
+      'A hub of five grade and exam score calculators for teachers and students, covering wrong-answer scoring, final exam targets, semester totals, weighted categories, and final grades.',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/"
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <section class="hero wrap">
+    <h1>Grade and exam score tools that show their work</h1>
+    <p class="lede">
+      SemesterCalc is a grade and exam score calculator hub that turns wrong
+      answers, weights, and target scores into clear course results so that
+      teachers and students can plan with confidence.
+    </p>
+    <p>
+      Five focused calculators cover the questions that come up during a
+      school term: marking a paper, aiming for a final exam score, combining
+      grading periods, weighting course categories, and projecting a final
+      grade. Each page states its formula, walks through worked examples, and
+      explains what the result does not tell you.
+    </p>
+    <div class="hero-actions">
+      <a class="button" href="#tools">Choose a calculator</a>
+      <a class="button button-secondary" href="/easy-grader/">
+        Open Easy Grader
+      </a>
+    </div>
+  </section>
+
+  <section class="section wrap" id="tools">
+    <div class="section-heading">
+      <h2>Five calculators, five clear questions</h2>
+      <p>
+        Pick the question that matches your situation. Every tool updates as
+        you type, with no account and no submit button.
+      </p>
+    </div>
+    <div class="card-grid">
+      {TOOLS.map((tool) => (
+        <a class="tool-card" href={tool.path}>
+          <h2>{tool.name}</h2>
+          <p>{tool.tagline}</p>
+          <p>{tool.cardDescription}</p>
+          <span class="card-cta">Open the {tool.name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap prose">
+    <h2>How a result comes together</h2>
+    <ol>
+      <li>
+        <strong>Choose the page that matches your question.</strong> A teacher
+        marking a quiz usually starts with the Easy Grader. A student planning
+        ahead starts with the Final Exam Calculator or the Final Grade
+        Calculator. A semester total belongs on the Semester Grade Calculator,
+        while category weights belong on the Weighted Grade Calculator.
+      </li>
+      <li>
+        <strong>Enter the numbers you already have.</strong> Each calculator
+        asks for a small set of values, such as a question total, a current
+        grade, a target grade, or a category weight. Results update on every
+        keystroke, so you can compare scenarios without pressing a calculate
+        button.
+      </li>
+      <li>
+        <strong>Read the explanation, not just the number.</strong> Every page
+        explains what the output means, shows the formula in plain language and
+        in math, and works through examples. Edge cases such as a weight of
+        zero, a target that is already secured, or weights that do not add up
+        to 100 percent are called out on the page where they apply.
+      </li>
+    </ol>
+    <p>
+      All five tools use the same common 10-point letter scale where a letter
+      grade is shown: 90.0 and above is an A, 80.0 to 89.9 is a B, 70.0 to 79.9
+      is a C, 60.0 to 69.9 is a D, and below 60.0 is an F. Schools and
+      districts can use different cutoffs, so treat the letter as a common
+      reference point and check your own grading policy when it matters.
+    </p>
+  </section>
+
+  <section class="section wrap prose">
+    <h2>Who the tools are for</h2>
+    <h3>Teachers</h3>
+    <p>
+      The Easy Grader converts a paper's question total and wrong answers into
+      a percentage and letter grade, and includes a 100-point scale table for
+      common question counts. It does not read or judge the content of a paper.
+    </p>
+    <h3>Students</h3>
+    <p>
+      The four student calculators work with course grades and weights. Use
+      them to see what a final exam score would do, what score a target
+      requires, how several terms combine, or how category averages roll up
+      into a course grade.
+    </p>
+    <h3>Parents and tutors</h3>
+    <p>
+      When a grade report lists weights or several grading periods, these tools
+      make the arithmetic visible. You can check a reported total or compare a
+      few plausible final exam scores before a conversation with a teacher.
+    </p>
+    <p>
+      SemesterCalc does not store scores, create accounts, or send calculator
+      input to a server. The numbers stay in the browser tab. Questions or
+      corrections are welcome at
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+  </section>
+</BaseLayout>
