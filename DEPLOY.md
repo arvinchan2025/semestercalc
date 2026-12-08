@@ -1,6 +1,6 @@
 # SemesterCalc deployment — Cloudflare Workers static assets
 
-**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (final version `b337928c-1c50-4065-a1b5-aaa872be6cd1`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. The paper-gradebook redesign was deployed at `31556373`; the privacy sentence (`468ad25`) and mobile CSS (`85361eb`) were then deployed in order, reaching the final version. Git-integrated Workers Builds is not connected, so these were CLI deployments on local Node 26.14.0 and the first Cloudflare build-log Node line is still pending. The pvuv dashboard checks, zone-level settings, GSC/Bing, section 9.4/10 manual checks, and the real-device check remain manual.
+**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (final version `f48e138c-96a5-431c-be7b-cfb7ba5bb1ed`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. The paper-gradebook redesign was deployed at `31556373`; the privacy sentence (`468ad25`) and mobile CSS (`85361eb`) followed in order. A third, approved corrective deployment (`61ab4bd`) removed the two `min-height` overrides after a proper pre/post Slow 3G measurement showed a 44.6px font-swap shift with no change to the final card position. Git-integrated Workers Builds is not connected, so these were CLI deployments on local Node 26.14.0 and the first Cloudflare build-log Node line is still pending. The pvuv dashboard checks, zone-level settings, GSC/Bing, section 9.4/10 manual checks, and the real-device check remain manual.
 
 All items marked **[人工]** must be completed in the Cloudflare dashboard or another external console.
 
@@ -214,7 +214,7 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 ### 10.2 Mobile CSS — commit `85361eb`
 
 - Deployed **2026-12-08T20:47:45+08:00**, Worker version `b337928c-1c50-4065-a1b5-aaa872be6cd1`.
-- Live CSS changed from `/_astro/BaseLayout.C-0p6uox.css` to `/_astro/BaseLayout.BeKvVOqL.css`; the live file contains `@media (width<600px)` with the three approved declarations.
+- Live CSS changed from `/_astro/BaseLayout.C-0p6uox.css` to `/_astro/BaseLayout.BeKvVOqL.css`; the live file contained `@media (width<600px)` with the three approved declarations. The two `min-height` declarations were superseded by 10.5.
 - Live 390: client/scroll width 390; homepage H1 2 lines; first card top 818.4px; `/easy-grader/` H1 3 lines at 25.6px. Live privacy sentence remains correct.
 - Screenshots: `C:\Users\arvinchan\AppData\Local\semestercalc-toolchain\screenshots\after-fixes-1440.png`, `after-fixes-390.png`, `after-fixes-easy-grader-390.png`. The pre-redesign pair is not stored in this repo; place it alongside these files for comparison.
 - [ ] **[人工]** Within 24 hours: open the home page and `/easy-grader/` on a real 390px phone; confirm no horizontal scroll and that the calculators are tappable.
@@ -225,6 +225,20 @@ The pvuv tag in the shared production layout and the `/privacy/` Cookies and ana
 
 - [ ] **[人工]** Review the homepage and one inner page after deployment. Target score at least 8/10. If below 8, adjust only within the three declarations in 2.1; do not change the type scale, spacing tokens, fonts, or any other layout.
 
-### 10.4 Freeze
+### 10.4 Final corrective CSS — commit `61ab4bd`
+
+- Approved after 3.4 failed on a proper pre/post Slow 3G sample: the button and first card shifted **44.6px**, not 0px. The earlier 0px result had sampled both positions after the web fonts were already loaded.
+- Root cause: the base `min-height: 8em` / `9.8em` values already equal the final line heights at 390px. Replacing them with `5.5em` / `0` did not move the final card (still 818.4px); it removed the pre-load reserve and created the shift.
+- Change: keep `.page-header h1 { font-size: 1.6rem; }` and remove the two `min-height` overrides.
+- Deployed **2026-12-08T21:00:59+08:00** (Cloudflare created `2026-12-08T13:00:59.081Z`), Worker version `f48e138c-96a5-431c-be7b-cfb7ba5bb1ed`.
+- Live CSS changed to `/_astro/BaseLayout.8TMapClA.css`; the live mobile block is `@media (width<600px){.page-header h1{font-size:1.6rem}}`.
+- Re-test: Slow 3G with cache disabled, font requests delayed 2.5s, sampled before and after `document.fonts.ready`: button top 517.4px → 517.4px, first card top 818.5px → 818.5px, **delta 0px**; CLS 0.00007. `/easy-grader/` H1 3 lines, `/final-exam-calculator/` H1 2 lines. 1440px: H1 2 lines, five 204.8px cards in one row, two paragraph widths 600px / 320px.
+- Screenshots: `C:\Users\arvinchan\AppData\Local\semestercalc-toolchain\screenshots\after-correction-1440.png`, `after-correction-390.png`, `after-correction-easy-grader-390.png`.
+- [ ] **[人工]** Within 24 hours: open the home page and `/easy-grader/` on a real 390px phone; confirm no horizontal scroll and that the calculators are tappable.
+- [ ] **[人工]** Within 24 hours: in Google Search Console, confirm no new coverage errors and that the 9 URL states are unchanged.
+- [ ] **[人工]** Three days after launch: review pvuv error rate and bounce rate against the previous week; record only, do not change code.
+- Constraint note: this was a third code commit and third deployment, explicitly approved after the 3.4 failure. The original two-commit/two-deploy limit is no longer literally met.
+
+### 10.5 Freeze
 
 The observation-period work is complete. Freeze through **2026-12-22**: no further Title, H1, URL, or page changes.
