@@ -1,6 +1,12 @@
 ---
 import '../styles/global.css';
-import { SITE_NAME, SITE_URL, CONTACT_EMAIL } from '../config/site';
+import {
+  SITE_NAME,
+  SITE_URL,
+  CONTACT_EMAIL,
+  PVUV_SITE_ID,
+  PVUV_API,
+} from '../config/site';
 import { TOOLS } from '../config/tools';
 
 interface Props {
@@ -62,6 +68,15 @@ const ogImageUrl = new URL(ogImage, SITE_URL).href;
         set:html={JSON.stringify(item).replace(/</g, '\\u003c')}
       ></script>
     ))}
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        defer
+        src="https://www.pvuv.ai/f.js"
+        data-site={PVUV_SITE_ID}
+        data-api={PVUV_API}
+      ></script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

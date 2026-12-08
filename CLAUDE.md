@@ -24,7 +24,7 @@
 
 价格或商业模式：免费工具；无账号、无付费、无广告网络。
 
-统计：单一常量 `ANALYTICS_ID` 位于 `src/config/site.ts`，当前为空；接入任何统计服务前先更新 `/privacy/`。
+统计：pvuv.ai。`PVUV_SITE_ID` 与 `PVUV_API` 位于 `src/config/site.ts`；统计脚本只在 `import.meta.env.PROD` 时由共享 layout 的 `<head>` 注入；`/privacy/` 已同步披露。不接 GA / GTM / Zaraz。
 
 ## Task-specific overrides
 

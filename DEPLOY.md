@@ -1,6 +1,6 @@
 # SemesterCalc deployment — Cloudflare Workers static assets
 
-**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `758d5417-9813-46db-8665-4909ac5f61c6`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. All three launch redirects pass. Git-integrated Workers Builds is not connected yet, so the first Cloudflare build log Node line is still pending; zone-level settings, analytics, GSC/Bing, and the real-device check also remain manual.
+**Status:** production Worker `semestercalc` is deployed with `wrangler deploy` (version `758d5417-9813-46db-8665-4909ac5f61c6`). The apex custom domain **https://semestercalc.com** is live and the full stage 2 check passes there. IndexNow accepted all 9 URLs with HTTP 202 on 2026-12-08. Always Use HTTPS is effective, and `www` now resolves through proxied DNS; the www Redirect Rule sends HTTPS and HTTP www requests to the apex in one 301 hop. All three launch redirects pass. The pvuv.ai analytics tag and the matching privacy revision are in one commit on branch `analytics/pvuv`; they are not pushed or deployed yet. Git-integrated Workers Builds is not connected yet, so the first Cloudflare build log Node line is still pending; zone-level settings, GSC/Bing, the pvuv dashboard checks, and the real-device check also remain manual.
 
 All items marked **[人工]** must be completed in the Cloudflare dashboard or another external console.
 
@@ -9,7 +9,7 @@ All items marked **[人工]** must be completed in the Cloudflare dashboard or a
 - [x] Git repository initialized on branch `main` and pushed to https://github.com/arvinchan2025/semestercalc. Stage 2 checks passed before the push.
 - [x] Branches: `main`.
 - [ ] **[人工]** Confirm `feedback@semestercalc.com` can receive mail.
-- [ ] **[人工]** Decide the analytics provider for step 3.6.3. `ANALYTICS_ID` in `src/config/site.ts` is intentionally empty until then.
+- [ ] **[人工]** Complete the pvuv.ai dashboard checks in 7.1 before deploying the analytics change.
 
 ## 3.1 Workers configuration (already in the repository)
 
@@ -122,7 +122,7 @@ All three items are required.
    # Expect: 301 to https://semestercalc.com/easy-grader/
    ```
 
-3. [ ] **[人工]** Add `semestercalc.com` to the analytics backend, confirm data is received, then put the provider ID into the single `ANALYTICS_ID` constant in `src/config/site.ts` and redeploy. Update `/privacy/` before enabling the analytics script; the current policy states that no analytics service is loaded.
+3. [ ] **[人工]** pvuv.ai analytics: complete the dashboard checks in 7.1 before deployment and the live checks in 7.3 after deployment. The production layout now injects the pvuv script and `/privacy/` is updated in the same commit; see section 7.
 4. [ ] **[人工]** Google Search Console: add the Domain property `sc-domain:semestercalc.com`, submit `https://semestercalc.com/sitemap.xml`, and request indexing for `/` and `/easy-grader/`.
 5. [ ] **[人工]** Bing Webmaster Tools: import from Google Search Console, then submit the same sitemap.
 6. [x] IndexNow submitted on 2026-12-08T13:26:20+08:00. `api.indexnow.org` returned **202**; the script verified the key and all 9 live URLs before posting. The key file is `public/6882f00e35c985d2bb9c32a2a1562642.txt`. For future resubmissions, run:
@@ -145,3 +145,30 @@ All three items are required.
 - IndexNow: `POST https://api.indexnow.org/indexnow` → **202**, 9 URLs, at 2026-12-08T13:26:20+08:00.
 - Production Worker version: `758d5417-9813-46db-8665-4909ac5f61c6`.
 - First Cloudflare Workers Build (Git integration) Node log: still pending.
+
+## 7. pvuv.ai analytics and privacy update
+
+This change is one commit on branch `analytics/pvuv`: the pvuv tag in the shared production layout and the `/privacy/` Cookies and analytics revision. It must be pushed, built, previewed, and deployed as one unit. No other page, title, H1, URL, calculator, or example is changed.
+
+### 7.1 [人工] pvuv dashboard checks before deployment
+
+- [ ] **[人工]** The pvuv site exists and its ID exactly matches `PVUV_SITE_ID` in `src/config/site.ts`. Do not create a new site; a new site would have a different ID and would not match the deployed tag.
+- [ ] **[人工]** The site's domain list includes **both** `semestercalc.com` and `www.semestercalc.com`. If either is missing, pvuv rejects the data.
+- [ ] **[人工]** The site timezone is `America/New_York`. New-site timezone can be set only once.
+- [ ] **[人工]** If pvuv warns that the domain already has a site, do not click "Create a new site anyway"; that creates a different ID.
+
+### 7.2 Deployment (after human approval)
+
+- [ ] Push branch `analytics/pvuv` and let Cloudflare build from it.
+- [ ] **[人工]** Open the Preview URL once. Confirm the site works and `/privacy/` shows the new Cookies and analytics text. The preview hostname is not in the pvuv domain list, so pvuv discarding its data is expected.
+- [ ] **[人工]** Deploy the verified build to production.
+- [ ] Do not make any partial deployment: privacy text and analytics tag ship together.
+
+### 7.3 [人工] Within 30 minutes after production launch
+
+- [ ] **[人工]** Open `https://semestercalc.com/` and `https://semestercalc.com/easy-grader/` in a private window.
+- [ ] **[人工]** Confirm the pvuv dashboard shows a live visitor and a `/easy-grader/` page view.
+- [ ] **[人工]** Open a missing address such as `/grade-calculator/` and confirm it appears in the pvuv 404 report.
+- [ ] **[人工]** Open the site on a phone and confirm the visit is counted.
+- [ ] **[人工]** Check the live `/privacy/` page: the new text is present and the old no-analytics sentence is gone.
+- [ ] **[人工]** Re-check `www` and Always Use HTTPS. Current 2026-12-08 verification already passes: `https://www.semestercalc.com/` → 301 `https://semestercalc.com/`; `http://semestercalc.com/` → 301 `https://semestercalc.com/`. If your network still reports 530/error 1016, check the proxied `www` CNAME and DNS cache; do not add duplicate rules or a Worker for www.

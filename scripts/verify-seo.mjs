@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readdir, readFile } from 'node:fs/promises';
-import { join, relative, sep } from 'node:path';
+import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -518,6 +518,190 @@ function checkBuildShape(files) {
   }
 }
 
+const SOURCE_EXCLUDED_DIRS = new Set([
+  'node_modules',
+  'dist',
+  '.git',
+  '.astro',
+  '.wrangler',
+]);
+
+const SOURCE_TEXT_EXTENSIONS = new Set([
+  '.astro',
+  '.ts',
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.json',
+  '.jsonc',
+  '.css',
+  '.html',
+  '.md',
+  '.txt',
+  '.toml',
+  '.yml',
+  '.yaml',
+  '.xml',
+  '.svg',
+]);
+
+async function walkSource(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      if (SOURCE_EXCLUDED_DIRS.has(entry.name)) continue;
+      files.push(...(await walkSource(join(directory, entry.name))));
+    } else if (
+      entry.isFile() &&
+      SOURCE_TEXT_EXTENSIONS.has(extname(entry.name).toLowerCase())
+    ) {
+      files.push(join(directory, entry.name));
+    }
+  }
+
+  return files;
+}
+
+async function readPvuvConfig() {
+  const config = await readFile(join(ROOT, 'src', 'config', 'site.ts'), 'utf8');
+  const siteId = config.match(
+    /export const PVUV_SITE_ID\s*=\s*'([^']+)'/,
+  )?.[1];
+  const api = config.match(/export const PVUV_API\s*=\s*'([^']+)'/)?.[1];
+  return { siteId: siteId ?? '', api: api ?? '' };
+}
+
+async function checkPvuv(pages) {
+  console.log('\n[pvuv analytics]');
+  const { siteId, api } = await readPvuvConfig();
+  const expectedSrc = 'https://www.pvuv.ai/f.js';
+
+  if (!siteId || !api) {
+    fail('5.2 pvuv constants readable from src/config/site.ts');
+  } else {
+    pass('5.2 pvuv constants readable from src/config/site.ts');
+  }
+
+  const tagsByPage = pages.map((page) => {
+    const tags = allTags(page.html, 'script');
+    return {
+      page,
+      tags: tags.filter((tag) => (getAttribute(tag, 'src') ?? '').includes('pvuv.ai')),
+    };
+  });
+
+  const countBad = tagsByPage.filter(
+    ({ tags }) =>
+      tags.length !== 1 || getAttribute(tags[0] ?? '', 'src') !== expectedSrc,
+  );
+  if (countBad.length === 0) {
+    pass('5.1 exactly one pvuv script per HTML page', `${pages.length}/${pages.length}`);
+  } else {
+    fail(
+      '5.1 exactly one pvuv script per HTML page',
+      countBad
+        .map(({ page, tags }) => `${page.route}: ${tags.length} tag(s)`)
+        .join(', '),
+    );
+  }
+
+  const paramBad = tagsByPage.filter(({ tags }) => {
+    const tag = tags[0] ?? '';
+    return (
+      getAttribute(tag, 'data-site') !== siteId ||
+      getAttribute(tag, 'data-api') !== api
+    );
+  });
+  if (paramBad.length === 0 && siteId && api) {
+    pass('5.2 data-site and data-api match config on all pages');
+  } else {
+    fail(
+      '5.2 data-site and data-api match config on all pages',
+      paramBad.map(({ page }) => page.route).join(', ') || 'config missing',
+    );
+  }
+
+  const positionBad = tagsByPage.filter(({ page, tags }) => {
+    const tag = tags[0];
+    if (!tag) return true;
+    const tagIndex = page.html.indexOf(tag);
+    const headOpen = page.html.indexOf('<head');
+    const headClose = page.html.indexOf('</head>', headOpen);
+    return (
+      headOpen === -1 ||
+      headClose === -1 ||
+      tagIndex <= headOpen ||
+      tagIndex >= headClose
+    );
+  });
+  if (positionBad.length === 0) {
+    pass('5.3 pvuv script is inside <head> before </head> on all pages');
+  } else {
+    fail(
+      '5.3 pvuv script is inside <head> before </head> on all pages',
+      positionBad.map(({ page }) => page.route).join(', '),
+    );
+  }
+
+  const forbiddenBad = pages.filter(({ html }) =>
+    /data-(spa|adguard|adclient)\b/i.test(html),
+  );
+  if (forbiddenBad.length === 0) {
+    pass('5.4 no data-spa / data-adguard / data-adclient');
+  } else {
+    fail(
+      '5.4 no data-spa / data-adguard / data-adclient',
+      forbiddenBad.map(({ route }) => route).join(', '),
+    );
+  }
+
+  const privacy = pages.find(({ route }) => route === '/privacy/');
+  if (!privacy) {
+    fail('5.5 privacy page built');
+  } else {
+    const text = visibleText(privacy.html);
+    const lower = text.toLowerCase();
+    const oldPhrase = lower.includes('no analytics service is loaded');
+    const hasPvuv = text.includes('pvuv.ai');
+    const hasPolicyUrl = text.includes('https://www.pvuv.ai/privacy');
+    const hasCookieText = lower.includes('first-party cookie');
+
+    if (!oldPhrase && hasPvuv && hasPolicyUrl && hasCookieText) {
+      pass('5.5 privacy page reflects pvuv.ai and old no-analytics sentence is gone');
+    } else {
+      fail(
+        '5.5 privacy page reflects pvuv.ai and old no-analytics sentence is gone',
+        `oldPhrase=${oldPhrase} pvuv=${hasPvuv} policyUrl=${hasPolicyUrl} cookieText=${hasCookieText}`,
+      );
+    }
+  }
+
+  const sourceFiles = await walkSource(ROOT);
+  const literal = ['Smae', 'FTbE'].join('');
+  const offenders = [];
+
+  for (const file of sourceFiles) {
+    const relativePath = relative(ROOT, file).split(sep).join('/');
+    if (relativePath === 'src/config/site.ts') continue;
+    const source = await readFile(file, 'utf8');
+    if (source.includes(literal)) offenders.push(relativePath);
+  }
+
+  if (offenders.length === 0) {
+    pass(
+      '5.6 pvuv site ID literal appears only in src/config/site.ts',
+      `${sourceFiles.length} source files scanned`,
+    );
+  } else {
+    fail(
+      '5.6 pvuv site ID literal appears only in src/config/site.ts',
+      offenders.join(', '),
+    );
+  }
+}
+
 async function main() {
   console.log('SemesterCalc SEO verification');
   console.log(`source: ${DIST}`);
@@ -542,6 +726,7 @@ async function main() {
   checkInternalLinks(pages);
   await checkSitemap();
   checkBuildShape(files);
+  await checkPvuv(pages);
 
   console.log('\n[summary]');
   if (failures === 0) {
